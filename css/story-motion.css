@@ -1,0 +1,254 @@
+/* =========================================================
+   ZIRIA — EDITORIAL MOTION LAYER (HERO + SCROLL REVEALS)
+   - Dedicated page-load sequence for each page's opening hero
+   - Scroll-triggered reveals for content below the fold
+   - Content remains visible if JavaScript does not run
+   - Respects prefers-reduced-motion
+   ========================================================= */
+
+:root {
+    --ziria-motion-ease: cubic-bezier(0.2, 0.72, 0.22, 1);
+}
+
+/* ---------------------------------------------------------
+   PAGE-LOAD HERO SEQUENCE
+   The JS adds .ziria-hero-intro-active after first paint.
+   Without JS, the default state remains fully visible.
+   --------------------------------------------------------- */
+
+@keyframes ziria-hero-kicker-in {
+    from {
+        opacity: 0;
+        transform: translate3d(-22px, 0, 0);
+        letter-spacing: 0.34em;
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        letter-spacing: inherit;
+        filter: blur(0);
+    }
+}
+
+@keyframes ziria-hero-heading-in {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translate3d(0, 34px, 0);
+        filter: blur(5px);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+    }
+}
+
+@keyframes ziria-hero-copy-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+    }
+}
+
+@keyframes ziria-hero-cta-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes ziria-hero-photo-in {
+    from {
+        opacity: 0.35;
+        transform: scale(1.055);
+        filter: saturate(0.82);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: saturate(1);
+    }
+}
+
+.ziria-hero-intro-active .ziria-hero-kicker {
+    animation: ziria-hero-kicker-in 820ms var(--ziria-motion-ease) 0ms both;
+    will-change: opacity, transform, filter;
+}
+
+.ziria-hero-intro-active .ziria-hero-title {
+    animation: ziria-hero-heading-in 1100ms var(--ziria-motion-ease) 150ms both;
+    will-change: opacity, transform, clip-path, filter;
+}
+
+.ziria-hero-intro-active .ziria-hero-copy {
+    animation: ziria-hero-copy-in 850ms var(--ziria-motion-ease) 430ms both;
+    will-change: opacity, transform, filter;
+}
+
+.ziria-hero-intro-active .ziria-hero-action {
+    animation: ziria-hero-cta-in 780ms var(--ziria-motion-ease) both;
+    animation-delay: var(--ziria-hero-delay, 650ms);
+    will-change: opacity, transform;
+}
+
+.ziria-hero-intro-active .ziria-hero-meta {
+    animation: ziria-hero-copy-in 800ms var(--ziria-motion-ease) 980ms both;
+    will-change: opacity, transform, filter;
+}
+
+.ziria-hero-photo-enter {
+    animation: ziria-hero-photo-in 1500ms var(--ziria-motion-ease) both;
+    will-change: opacity, transform, filter;
+}
+
+/* ---------------------------------------------------------
+   BELOW-THE-FOLD SCROLL REVEALS
+   Normal state is visible. Animation plays only once the
+   observer adds .is-visible.
+   --------------------------------------------------------- */
+
+@keyframes ziria-scroll-heading-in {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translate3d(0, 25px, 0);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+    }
+}
+
+@keyframes ziria-scroll-copy-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 19px, 0);
+        filter: blur(2px);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+    }
+}
+
+@keyframes ziria-scroll-image-in {
+    from {
+        opacity: 0.55;
+        clip-path: inset(4% 0 0 0);
+        transform: scale(1.035);
+        filter: saturate(0.88);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scale(1);
+        filter: saturate(1);
+    }
+}
+
+html.ziria-motion-ready .ziria-motion-heading.is-visible {
+    animation: ziria-scroll-heading-in 900ms var(--ziria-motion-ease) both;
+    animation-delay: var(--ziria-motion-delay, 0ms);
+}
+
+html.ziria-motion-ready .ziria-motion-kicker.is-visible {
+    animation: ziria-hero-kicker-in 760ms var(--ziria-motion-ease) both;
+    animation-delay: var(--ziria-motion-delay, 0ms);
+}
+
+html.ziria-motion-ready .ziria-motion-copy.is-visible,
+html.ziria-motion-ready .ziria-motion-cta.is-visible {
+    animation: ziria-scroll-copy-in 820ms var(--ziria-motion-ease) both;
+    animation-delay: var(--ziria-motion-delay, 0ms);
+}
+
+html.ziria-motion-ready .ziria-motion-image.is-visible {
+    animation: ziria-scroll-image-in 1050ms var(--ziria-motion-ease) both;
+    animation-delay: var(--ziria-motion-delay, 0ms);
+}
+
+/* Editorial cards and gallery tiles */
+.ziria-motion-card {
+    transition:
+        transform 420ms var(--ziria-motion-ease),
+        border-color 320ms ease,
+        box-shadow 420ms ease,
+        background-color 320ms ease;
+}
+
+.ziria-motion-card img {
+    transition: transform 850ms var(--ziria-motion-ease), filter 500ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ziria-motion-card:hover {
+        transform: translate3d(0, -5px, 0);
+    }
+
+    .ziria-motion-card:hover img {
+        transform: scale(1.035);
+        filter: brightness(1.045);
+    }
+}
+
+/* Existing navigation and button behavior is preserved. */
+.home-page .home-navigation a,
+.portfolio-page .portfolio-nav a,
+.about-page .about-nav a,
+.contact-page .contact-nav a,
+.booking-page .booking-nav a,
+.stories-page .stories-nav a,
+.project-page .project-nav a,
+.showreel-page .showreel-nav a,
+.client-guide-page .guide-nav a {
+    transition: color 240ms ease, opacity 240ms ease;
+}
+
+main a[class*="button"],
+main button,
+main .btn,
+main .button {
+    transition-timing-function: var(--ziria-motion-ease);
+}
+
+/* Reduced-motion preference: all content remains static and visible. */
+@media (prefers-reduced-motion: reduce) {
+    .ziria-hero-intro-active .ziria-hero-kicker,
+    .ziria-hero-intro-active .ziria-hero-title,
+    .ziria-hero-intro-active .ziria-hero-copy,
+    .ziria-hero-intro-active .ziria-hero-action,
+    .ziria-hero-intro-active .ziria-hero-meta,
+    .ziria-hero-photo-enter,
+    html.ziria-motion-ready .ziria-motion-heading,
+    html.ziria-motion-ready .ziria-motion-kicker,
+    html.ziria-motion-ready .ziria-motion-copy,
+    html.ziria-motion-ready .ziria-motion-cta,
+    html.ziria-motion-ready .ziria-motion-image,
+    .ziria-motion-card,
+    .ziria-motion-card img {
+        opacity: 1 !important;
+        clip-path: none !important;
+        filter: none !important;
+        transform: none !important;
+        transition: none !important;
+        animation: none !important;
+        will-change: auto !important;
+    }
+}

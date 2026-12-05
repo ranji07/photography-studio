@@ -40,6 +40,8 @@
     <link rel="stylesheet" href="css/home.css">
     <link rel="stylesheet" href="css/experience.css">
     <link rel="stylesheet" href="css/luxury-theme.css">
+    <link rel="stylesheet" href="css/brand-story-refinements.css">
+    <link rel="stylesheet" href="css/home-slideshow.css">
     <!-- Canonical URL -->
     <link rel="canonical"
           href="https://YOUR-DOMAIN.com/">
@@ -110,6 +112,7 @@
         }
     </script>
     <meta name="google-site-verification" content="Eu_aw0zv3U-jtII9YCwC7cr2IjzOmM4Fb2WEuZoFTSg" />
+    <link rel="stylesheet" href="css/story-motion.css">
 </head>
 
 
@@ -251,6 +254,30 @@
 
         </div>
 
+    </section>
+
+
+    <!-- =====================================
+         CINEMATIC SERVICE MARQUEE
+    ===================================== -->
+
+    <section class="home-service-marquee" aria-label="ZIRIA photography and film services">
+        <div class="home-service-marquee-track" aria-hidden="true">
+            <span>Weddings</span><i>✦</i>
+            <span>Pre-wedding</span><i>✦</i>
+            <span>Portraits</span><i>✦</i>
+            <span>Brand Stories</span><i>✦</i>
+            <span>Beach Shoots</span><i>✦</i>
+            <span>Cinematography</span><i>✦</i>
+            <span>Events</span><i>✦</i>
+            <span>Weddings</span><i>✦</i>
+            <span>Pre-wedding</span><i>✦</i>
+            <span>Portraits</span><i>✦</i>
+            <span>Brand Stories</span><i>✦</i>
+            <span>Beach Shoots</span><i>✦</i>
+            <span>Cinematography</span><i>✦</i>
+            <span>Events</span><i>✦</i>
+        </div>
     </section>
 
 
@@ -510,153 +537,79 @@
 
 
     <!-- =====================================
-         ABOUT STUDIO
+         PHOTOGRAPHER INTRODUCTION
     ===================================== -->
 
     <section class="home-about section-padding">
 
-
-        <div class="home-about-image">
-
+        <div class="home-about-image home-founder-image">
             <img
-                    src=""
-                    id="homeAboutImage"
-                    alt="Photography studio selected work"
-                    loading="lazy">
+                class="home-founder-portrait"
+                src="https://cdn.prod.website-files.com/6b0e9a642caf220e3d7cf4fd/6b0fa4fa21de94ff763d89b8_vishnu-camera-cutout.webp"
+                alt="Vishnu, founder of ZIRIA BALI, smiling and holding his camera"
+                loading="lazy">
+
+            <!-- Keep the existing Supabase image target available for home.js. -->
+            <img
+                src=""
+                id="homeAboutImage"
+                alt=""
+                loading="lazy"
+                hidden>
 
             <div class="home-about-image-fallback" hidden>
-                STUDIO / PHOTOGRAPHY
+                ZIRIA BALI / PHOTOGRAPHY
             </div>
-
         </div>
 
-
         <div class="home-about-content">
+            <p class="eyebrow">ABOUT ME</p>
 
-            <p class="eyebrow">
-                THE STORY BEHIND THE LENS
-            </p>
+            <h2>Hi, I’m Vishnu —<br>the eye behind ZIRIA BALI.</h2>
 
-
-            <h2>
-
-                Creating memories<br>
-
-                that last a lifetime.
-
-            </h2>
-
+            <p class="home-founder-role">Founder · Photographer &amp; Filmmaker</p>
 
             <p>
-
-                We believe photography is more than
-                capturing an image. It is about preserving
-                emotion, personality and the little details
-                that make every story unique.
-
+                ZIRIA BALI is my Bali-based studio for photography, videography
+                and cinematography. I also handle photo and video editing in-house,
+                so every project is shaped by one eye, from the first frame to the
+                final colour grade.
             </p>
-
 
             <p>
-
-                Inspired by the landscapes, culture and
-                beautiful light of Bali, our studio creates
-                timeless visual experiences for people
-                and brands.
-
+                My journey started in India and took me to Singapore. Then I changed
+                direction and came to Bali to build a new life around what I love most:
+                telling real stories with light. Alongside the camera, I’m studying
+                for a BSc in Computer Science, which keeps my planning, shooting and
+                editing precise.
             </p>
 
+            <div class="home-founder-stats" aria-label="Photographer profile facts">
+                <div><strong>3</strong><span>Countries that shaped my eye</span></div>
+                <div><strong>5</strong><span>Pro editing tools</span></div>
+                <div><strong>BSc</strong><span>Computer Science student</span></div>
+            </div>
 
-            <a
-                    href="pages/about.html"
-                    class="home-about-link">
-
-                DISCOVER OUR STUDIO →
-
+            <a href="pages/about.html" class="home-about-link">
+                DISCOVER MY STORY →
             </a>
-
         </div>
 
     </section>
-
 
     <!-- =====================================
          TESTIMONIALS
     ===================================== -->
 
-    <section class="home-testimonials section-padding">
-
+    <section class="home-testimonials section-padding" id="homeTestimonialsSection" hidden>
 
         <div class="home-center-heading">
-
-            <p class="eyebrow">
-                KIND WORDS
-            </p>
-
+            <p class="eyebrow">KIND WORDS</p>
             <h2>Stories from Our Clients</h2>
-
-            <p>
-                Every collaboration is a story worth celebrating.
-            </p>
-
+            <p>Thoughts shared by people who have trusted us with their stories.</p>
         </div>
 
-
-        <div class="home-testimonial-grid">
-
-            <article class="testimonial-card">
-
-                <div class="testimonial-stars">★★★★★</div>
-
-                <p>
-                    Add an approved client testimonial
-                    describing their photography experience.
-                </p>
-
-                <h3>Client Name</h3>
-
-                <span>Wedding Photography</span>
-
-            </article>
-
-
-            <article class="testimonial-card">
-
-                <div class="testimonial-stars">★★★★★</div>
-
-                <p>
-                    Add an approved client testimonial
-                    describing the studio's creative work.
-                </p>
-
-                <h3>Client Name</h3>
-
-                <span>Destination Wedding</span>
-
-            </article>
-
-
-            <article class="testimonial-card">
-
-                <div class="testimonial-stars">★★★★★</div>
-
-                <p>
-                    Add an approved client testimonial
-                    about the final photographs and films.
-                </p>
-
-                <h3>Client Name</h3>
-
-                <span>Cinematic Film</span>
-
-            </article>
-
-        </div>
-
-        <p class="testimonial-disclaimer">
-            Sample content only. Replace these cards with genuine,
-            permission-approved client testimonials before launch.
-        </p>
+        <div class="home-testimonial-grid" id="homeTestimonials" aria-live="polite"></div>
 
     </section>
 
@@ -799,6 +752,7 @@
 <script src="js/supabase-client.js"></script>
 
 <script src="js/public/home.js"></script>
+<script src="js/public/brand-story-refinements.js"></script>
 
 <script src="js/public/experience.js"></script>
 
@@ -807,6 +761,7 @@
 <script src="js/public/seo.js"></script>
 
 <script src="js/public/performance-debug.js"></script>
+    <script src="js/public/story-motion.js"></script>
 </body>
 
 </html>

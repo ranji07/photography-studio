@@ -1,0 +1,41 @@
+/* =========================================================
+   ZIRIA HOME HERO — ADMIN-MANAGED CROSSFADE SLIDESHOW
+   Load this stylesheet AFTER home.css and luxury-theme.css.
+   ========================================================= */
+
+.home-page .home-hero .home-hero-image {
+    opacity: 0;
+    transform: scale(1.025);
+    transition:
+        opacity 1000ms cubic-bezier(0.22, 0.61, 0.36, 1),
+        transform 2500ms ease-out;
+    will-change: opacity, transform;
+    pointer-events: none;
+}
+
+.home-page .home-hero .home-hero-image.is-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.home-page .home-hero .home-hero-image-secondary {
+    z-index: 0;
+}
+
+/* Keep the text and CTA above both image layers. */
+.home-page .home-hero .home-hero-overlay {
+    z-index: 1;
+}
+
+.home-page .home-hero .home-hero-content {
+    z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page .home-hero .home-hero-image,
+    .home-page .home-hero .home-hero-image.is-active {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

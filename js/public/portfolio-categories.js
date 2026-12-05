@@ -86,16 +86,24 @@ async function initializePortfolioCategoryFilters() {
 
         // Identify categories with published photos.
 
-        const availableIds = new Set(
-            (mediaRows || []).map(item => item.category_id)
-        );
+        const categoryCounts = new Map();
 
+        (mediaRows || []).forEach(item => {
+            if (!item.category_id) return;
+            categoryCounts.set(
+                item.category_id,
+                (categoryCounts.get(item.category_id) || 0) + 1
+            );
+        });
 
         const availableCategories = (
             categories || []
         ).filter(category =>
-            availableIds.has(category.id)
-        );
+            categoryCounts.has(category.id)
+        ).map(category => ({
+            ...category,
+            photoCount: categoryCounts.get(category.id) || 0
+        }));
 
 
         // Activate the requested category only if it exists.
@@ -111,7 +119,7 @@ async function initializePortfolioCategoryFilters() {
             : "all";
 
 
-        renderFilters(availableCategories);
+        renderFilters(availableCategories, (mediaRows || []).length);
 
         applyPortfolioFilter();
 
@@ -133,24 +141,22 @@ async function initializePortfolioCategoryFilters() {
     // RENDER FILTER BUTTONS
     // ======================================
 
-    function renderFilters(categories) {
+    function renderFilters(categories, totalPhotos) {
 
         filterContainer.replaceChildren();
 
-
         createFilterButton(
             "All Work",
-            "all"
+            "all",
+            totalPhotos
         );
 
-
         categories.forEach(category => {
-
             createFilterButton(
                 category.name,
-                category.id
+                category.id,
+                category.photoCount
             );
-
         });
 
         updateActiveFilter();
@@ -162,7 +168,7 @@ async function initializePortfolioCategoryFilters() {
     // CREATE FILTER BUTTON
     // ======================================
 
-    function createFilterButton(name, categoryId) {
+    function createFilterButton(name, categoryId, count) {
 
         const button = document.createElement("button");
 
@@ -170,9 +176,22 @@ async function initializePortfolioCategoryFilters() {
 
         button.className = "portfolio-category-filter";
 
-        button.textContent = name;
-
         button.dataset.categoryFilter = categoryId;
+
+        const label = document.createElement("span");
+        label.className = "portfolio-filter-label";
+        label.textContent = name;
+
+        const countBadge = document.createElement("span");
+        countBadge.className = "portfolio-filter-count";
+        countBadge.textContent = String(count);
+
+        button.setAttribute(
+            "aria-label",
+            `${name}: ${count} ${count === 1 ? "photograph" : "photographs"}`
+        );
+
+        button.append(label, countBadge);
 
         button.setAttribute(
             "aria-pressed",

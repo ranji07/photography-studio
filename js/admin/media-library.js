@@ -82,6 +82,7 @@ async function loadMediaLibrary() {
             storage_path,
             is_published,
             is_home_hero,
+            home_hero_order,
             created_at
         `)
         .order("created_at", { ascending: false });
@@ -129,10 +130,11 @@ function renderMediaLibrary() {
         return;
     }
 
-    const currentHomeHero = mediaItems.find(
-        item => item.is_home_hero &&
-            ["image", "photo"].includes(item.media_type)
-    );
+    const homeHeroSlides = mediaItems
+        .filter(item => item.is_home_hero && ["image", "photo"].includes(item.media_type))
+        .sort((a, b) => (a.home_hero_order || 999) - (b.home_hero_order || 999));
+
+    const homeHeroSlideCount = homeHeroSlides.length;
 
     filteredItems.forEach(item => {
         const category = categories.find(
@@ -225,26 +227,30 @@ function renderMediaLibrary() {
 
         actions.append(editButton, publishButton);
 
-        // Published and unpublished photographs can both be selected.
-        // An unpublished selection appears on the homepage hero only; it
-        // remains excluded from public portfolio/featured-media queries.
+        // Add/remove published or unpublished photographs from the homepage slideshow.
+        // Draft photographs remain excluded from the public portfolio listing.
         if (["image", "photo"].includes(item.media_type)) {
             const heroButton = document.createElement("button");
             heroButton.type = "button";
             heroButton.className = "home-hero-btn";
 
-            if (currentHomeHero && String(currentHomeHero.id) === String(item.id)) {
-                heroButton.textContent = "Current Home Hero";
+            if (item.is_home_hero) {
+                const slideNumber = item.home_hero_order || "•";
+                heroButton.textContent = `Remove Slide ${slideNumber}`;
                 heroButton.classList.add("is-current");
+                heroButton.title = "Remove this photograph from the homepage slideshow.";
+                heroButton.addEventListener("click", () => {
+                    removeHomeHero(item, heroButton);
+                });
+            } else if (homeHeroSlideCount >= 8) {
+                heroButton.textContent = "Slideshow Full (8)";
                 heroButton.disabled = true;
-                heroButton.title = item.is_published
-                    ? "This is the current homepage hero."
-                    : "This unpublished photograph is displayed only as the homepage hero.";
+                heroButton.title = "The homepage slideshow supports up to 8 photographs.";
             } else {
-                heroButton.textContent = "Set as Home Hero";
+                heroButton.textContent = "Add to Hero Slideshow";
                 heroButton.title = item.is_published
-                    ? "Use this photograph as the homepage hero."
-                    : "Use this draft as the homepage hero without publishing it to the portfolio.";
+                    ? "Add this photograph to the homepage slideshow."
+                    : "Add this draft to the homepage slideshow without publishing it to the portfolio.";
                 heroButton.addEventListener("click", () => {
                     setHomeHero(item, heroButton);
                 });
@@ -482,17 +488,17 @@ async function setHomeHero(item, button) {
         : "\n\nThis photograph is unpublished. It will appear on the homepage hero only and will remain unpublished in the public portfolio.";
 
     const confirmed = confirm(
-        `Set "${item.title || "this photograph"}" as the homepage hero image?${draftNotice}`
+        `Add "${item.title || "this photograph"}" to the homepage hero slideshow?${draftNotice}`
     );
     if (!confirmed) return;
 
-    const originalText = button ? button.textContent : "Set as Home Hero";
+    const originalText = button ? button.textContent : "Add to Hero Slideshow";
     if (button) {
         button.disabled = true;
         button.textContent = "Updating...";
     }
 
-    showLibraryMessage("Updating homepage hero...");
+    showLibraryMessage("Adding photograph to homepage slideshow...");
 
     try {
         const client = window.supabaseClient;
@@ -507,13 +513,60 @@ async function setHomeHero(item, button) {
         await loadMediaLibrary();
         showLibraryMessage(
             item.is_published
-                ? `"${item.title || "Photograph"}" is now the homepage hero. Refresh the homepage to see it.`
-                : `"${item.title || "Photograph"}" is now the homepage hero. It remains unpublished in the portfolio.`
+                ? `"${item.title || "Photograph"}" was added to the homepage slideshow.`
+                : `"${item.title || "Photograph"}" was added to the homepage slideshow and remains unpublished in the portfolio.`
         );
     } catch (error) {
         console.error("Set home hero failed:", error);
         showLibraryMessage(
             error.message || "Unable to update the homepage hero.",
+            true
+        );
+        if (button) {
+            button.disabled = false;
+            button.textContent = originalText;
+        }
+    }
+}
+
+
+// ==========================================
+// REMOVE A PHOTOGRAPH FROM THE HOME SLIDESHOW
+// ==========================================
+async function removeHomeHero(item, button) {
+    if (!item || !item.is_home_hero) return;
+
+    const confirmed = confirm(
+        `Remove "${item.title || "this photograph"}" from the homepage slideshow?`
+    );
+    if (!confirmed) return;
+
+    const originalText = button ? button.textContent : "Remove from Slideshow";
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Removing...";
+    }
+
+    showLibraryMessage("Removing photograph from homepage slideshow...");
+
+    try {
+        const client = window.supabaseClient;
+        if (!client) throw new Error("Supabase client is not initialized.");
+
+        const { error } = await client.rpc("remove_home_hero", {
+            p_media_id: String(item.id)
+        });
+
+        if (error) throw error;
+
+        await loadMediaLibrary();
+        showLibraryMessage(
+            `"${item.title || "Photograph"}" was removed from the homepage slideshow.`
+        );
+    } catch (error) {
+        console.error("Remove home hero slide failed:", error);
+        showLibraryMessage(
+            error.message || "Unable to remove the homepage slideshow image.",
             true
         );
         if (button) {

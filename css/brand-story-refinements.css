@@ -1,0 +1,555 @@
+/* =========================================================
+   ZIRIA — STORYTELLING & EDITORIAL EXPERIENCE REFINEMENTS
+   Additive stylesheet. Loaded after the existing page CSS.
+   ========================================================= */
+
+:root {
+    --story-bg: #0b0b0a;
+    --story-surface: #171613;
+    --story-gold: #c8a96e;
+    --story-gold-light: #e0c58f;
+    --story-ivory: #f3eee4;
+    --story-text: #c8c0b2;
+    --story-muted: #999184;
+    --story-border: rgba(200, 169, 110, 0.22);
+}
+
+/* ---------------- Home: service marquee ---------------- */
+.home-page .home-service-marquee {
+    overflow: hidden;
+    position: relative;
+    padding: 17px 0 18px;
+    border-top: 1px solid var(--story-border);
+    border-bottom: 1px solid var(--story-border);
+    background: #10100e;
+}
+
+.home-page .home-service-marquee::before,
+.home-page .home-service-marquee::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    width: clamp(28px, 7vw, 100px);
+    pointer-events: none;
+}
+
+.home-page .home-service-marquee::before {
+    left: 0;
+    background: linear-gradient(90deg, #10100e, transparent);
+}
+
+.home-page .home-service-marquee::after {
+    right: 0;
+    background: linear-gradient(270deg, #10100e, transparent);
+}
+
+.home-page .home-service-marquee-track {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 3vw, 48px);
+    width: max-content;
+    white-space: nowrap;
+    animation: ziria-service-marquee 38s linear infinite;
+}
+
+.home-page .home-service-marquee:hover .home-service-marquee-track {
+    animation-play-state: paused;
+}
+
+.home-page .home-service-marquee-track span {
+    color: var(--story-ivory);
+    font-family: var(--lux-font-display, "Cormorant Garamond", Georgia, serif);
+    font-size: clamp(17px, 2vw, 23px);
+    letter-spacing: 0.035em;
+}
+
+.home-page .home-service-marquee-track i {
+    color: var(--story-gold);
+    font-size: 11px;
+    font-style: normal;
+}
+
+@keyframes ziria-service-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* ---------------- Home: photographer / studio introduction ---------------- */
+.home-page .home-about-content .home-about-specialties {
+    margin: 25px 0 5px;
+    color: var(--story-gold) !important;
+    font-size: 9px !important;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.8;
+}
+
+.home-page .home-about-specialties span,
+.about-page .about-profile-specialties span {
+    color: var(--story-gold-light);
+    padding: 0 4px;
+}
+
+/* ---------------- Home: session planning / information flow ---------------- */
+.home-page .home-session {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 15% 90%, rgba(200, 169, 110, 0.08), transparent 42%),
+        #10100e;
+    border-top: 1px solid var(--story-border);
+    border-bottom: 1px solid var(--story-border);
+}
+
+.home-page .home-session-heading {
+    max-width: 780px;
+    margin: 0 auto 55px;
+    text-align: center;
+}
+
+.home-page .home-session-heading h2 {
+    margin: 14px 0 18px;
+    color: var(--story-ivory);
+    font-family: var(--lux-font-display, "Cormorant Garamond", Georgia, serif);
+    font-size: clamp(42px, 5.8vw, 72px);
+    font-weight: 400;
+    line-height: 0.98;
+}
+
+.home-page .home-session-heading h2 em {
+    color: var(--story-gold-light);
+    font-weight: 400;
+}
+
+.home-page .home-session-heading > p:last-child {
+    max-width: 570px;
+    margin: 0 auto;
+    color: var(--story-muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.home-page .home-session-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--story-border);
+    border: 1px solid var(--story-border);
+}
+
+.home-page .home-session-step {
+    min-height: 220px;
+    padding: clamp(24px, 3vw, 38px);
+    background: #151410;
+    transition: background 280ms ease, transform 280ms ease;
+}
+
+.home-page .home-session-step:hover {
+    background: #1b1913;
+}
+
+.home-page .home-session-number {
+    color: var(--story-gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+}
+
+.home-page .home-session-step h3 {
+    margin: 25px 0 12px;
+    color: var(--story-ivory);
+    font-family: var(--lux-font-display, "Cormorant Garamond", Georgia, serif);
+    font-size: clamp(25px, 2.4vw, 32px);
+    font-weight: 500;
+}
+
+.home-page .home-session-step p {
+    max-width: 340px;
+    margin: 0;
+    color: var(--story-muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.home-page .home-session-link {
+    display: table;
+    margin: 36px auto 0;
+    padding: 13px 22px;
+    border: 1px solid var(--story-gold);
+    color: var(--story-gold-light);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    transition: color 220ms ease, background 220ms ease, transform 220ms ease;
+}
+
+.home-page .home-session-link span {
+    margin-left: 9px;
+}
+
+.home-page .home-session-link:hover {
+    color: #11100d;
+    background: var(--story-gold);
+    transform: translateY(-2px);
+}
+
+/* ---------------- Home: real, permission-approved testimonials ---------------- */
+.home-page .home-testimonials[hidden] {
+    display: none !important;
+}
+
+.home-page .home-testimonial-grid .testimonial-card {
+    min-width: 0;
+    background: var(--story-surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--story-border);
+    transition: transform 300ms ease, border-color 300ms ease;
+}
+
+.home-page .home-testimonial-grid .testimonial-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--story-border);
+}
+
+.home-page .home-testimonial-grid .testimonial-card p {
+    color: var(--story-text);
+}
+
+.home-page .home-testimonial-grid .testimonial-card h3 {
+    color: var(--story-ivory);
+}
+
+.home-page .home-testimonial-grid .testimonial-card span {
+    color: var(--story-gold);
+}
+
+/* ---------------- About: photographer introduction ---------------- */
+.about-page .about-profile-specialties {
+    margin-top: 28px;
+    color: var(--story-gold) !important;
+    font-size: 9px !important;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    line-height: 1.8;
+}
+
+/* ---------------- Booking: information / planning session ---------------- */
+.booking-page .booking-info-session {
+    margin-top: 32px;
+    padding: 20px 21px;
+    border: 1px solid var(--story-border);
+    background: rgba(200, 169, 110, 0.055);
+}
+
+.booking-page .booking-info-session-label {
+    color: var(--story-gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.booking-page .booking-info-session p {
+    margin: 10px 0 0;
+    color: var(--story-muted);
+    font-size: 11px;
+    line-height: 1.85;
+}
+
+.booking-page .booking-aside-details > div {
+    border-bottom-color: var(--story-border);
+}
+
+.booking-page .booking-aside-details p {
+    color: var(--story-text);
+}
+
+/* ---------------- Portfolio: category album counts ---------------- */
+.portfolio-page .portfolio-category-filters .portfolio-category-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.portfolio-page .portfolio-filter-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    color: var(--story-gold-light);
+    background: rgba(200, 169, 110, 0.12);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.portfolio-page .portfolio-category-filter.active .portfolio-filter-count,
+.portfolio-page .portfolio-category-filter[aria-pressed="true"] .portfolio-filter-count {
+    color: #11100d;
+    background: rgba(17, 16, 13, 0.12);
+}
+
+/* ---------------- Subtle scroll reveal and image entrance ---------------- */
+html.has-story-reveal .story-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+        opacity 760ms ease,
+        transform 760ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--story-reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+html.has-story-reveal .story-reveal.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.home-page .home-hero-image.is-loaded {
+    animation: ziria-hero-image-in 1.4s ease both, ziria-hero-image-settle 16s ease-out 1.4s 1 both;
+}
+
+@keyframes ziria-hero-image-in {
+    from { opacity: 0.35; filter: saturate(0.75); }
+    to { opacity: 1; filter: saturate(1); }
+}
+
+@keyframes ziria-hero-image-settle {
+    from { transform: scale(1.035); }
+    to { transform: scale(1); }
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 900px) {
+    .home-page .home-session-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-page .home-session-step {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 760px) {
+    .home-page .home-service-marquee {
+        padding: 14px 0;
+    }
+
+    .home-page .home-session-heading {
+        margin-bottom: 35px;
+    }
+
+    .home-page .home-session-grid {
+        gap: 1px;
+    }
+
+    .home-page .home-session-step {
+        padding: 24px;
+    }
+
+    .booking-page .booking-info-session {
+        margin-top: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page .home-service-marquee-track {
+        animation: none !important;
+    }
+
+    html.has-story-reveal .story-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .home-page .home-hero-image.is-loaded {
+        animation: none !important;
+    }
+}
+
+
+/* ---------------- Photographer profile: exact About-page content ---------------- */
+.home-page .home-founder-image,
+.about-page .about-image-section {
+    background: radial-gradient(ellipse at 50% 80%, #27231a 0%, #11100e 65%, #090908 100%);
+}
+
+.home-page .home-founder-image {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 520px;
+    padding: 24px 18px 0;
+}
+
+.home-page .home-founder-image .home-founder-portrait {
+    display: block;
+    width: 100%;
+    height: 500px;
+    min-height: 0;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.home-page .home-founder-image #homeAboutImage[hidden] {
+    display: none !important;
+}
+
+.home-page .home-founder-role,
+.about-page .about-founder-role {
+    margin: -8px 0 22px !important;
+    color: var(--story-gold-light) !important;
+    font-size: 10px !important;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.home-page .home-founder-stats,
+.about-page .about-founder-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 28px 0 12px;
+    padding: 20px 0;
+    border-top: 1px solid var(--story-border);
+    border-bottom: 1px solid var(--story-border);
+}
+
+.home-page .home-founder-stats > div,
+.about-page .about-founder-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.home-page .home-founder-stats strong,
+.about-page .about-founder-stats strong {
+    color: var(--story-gold-light);
+    font-family: var(--lux-font-display, "Cormorant Garamond", Georgia, serif);
+    font-size: clamp(28px, 3.2vw, 39px);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.home-page .home-founder-stats span,
+.about-page .about-founder-stats span {
+    color: var(--story-muted);
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.about-page .about-image-section {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 480px;
+    height: 520px;
+    padding: 25px 20px 0;
+}
+
+.about-page .about-image-section img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+/* ---------------- Software & tools grid ---------------- */
+.about-page .about-tools {
+    background: #10100e;
+    border-top: 1px solid var(--story-border);
+    border-bottom: 1px solid var(--story-border);
+}
+
+.about-page .about-tools .about-center-heading > p:last-child {
+    color: var(--story-muted);
+    font-size: 12px;
+}
+
+.about-page .about-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.about-page .about-tool-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 100px;
+    padding: 20px 22px;
+    border: 1px solid var(--story-border);
+    background: var(--story-surface);
+    transition: border-color 240ms ease, transform 240ms ease, background 240ms ease;
+}
+
+.about-page .about-tool-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--story-gold);
+    background: #1c1a15;
+}
+
+.about-page .about-tool-monogram {
+    display: grid;
+    flex: 0 0 43px;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border: 1px solid var(--story-border);
+    color: var(--story-gold-light);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.about-page .about-tool-card h3 {
+    margin: 0 0 5px;
+    color: var(--story-ivory);
+    font-family: var(--lux-font-display, "Cormorant Garamond", Georgia, serif);
+    font-size: 23px;
+    font-weight: 500;
+}
+
+.about-page .about-tool-card p {
+    margin: 0;
+    color: var(--story-muted);
+    font-size: 10px;
+}
+
+@media (max-width: 760px) {
+    .home-page .home-founder-image {
+        min-height: 390px;
+    }
+
+    .home-page .home-founder-image .home-founder-portrait {
+        height: 370px;
+    }
+
+    .home-page .home-founder-stats,
+    .about-page .about-founder-stats {
+        gap: 9px;
+    }
+
+    .home-page .home-founder-stats span,
+    .about-page .about-founder-stats span {
+        font-size: 8px;
+    }
+
+    .about-page .about-image-section {
+        height: 420px;
+        min-height: 420px;
+    }
+
+    .about-page .about-tools-grid {
+        grid-template-columns: 1fr;
+    }
+}

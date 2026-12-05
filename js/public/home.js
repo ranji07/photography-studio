@@ -244,11 +244,12 @@ async function loadSelectedHomeHero() {
         throw error;
     }
 
+    // The RPC returns every slide in the admin-defined order.
     if (Array.isArray(data)) {
-        return data[0] || null;
+        return data.filter(slide => slide && slide.file_url);
     }
 
-    return data || null;
+    return data && data.file_url ? [data] : [];
 }
 
 
@@ -432,77 +433,172 @@ async function loadPublishedCategories() {
 
 
 // ==========================================
-// RENDER DYNAMIC HERO
+// RENDER DYNAMIC HOME HERO SLIDESHOW
 // ==========================================
 
-function renderHero(images, selectedHomeHero = null) {
+let homeHeroSlides = [];
+let homeHeroCurrentIndex = 0;
+let homeHeroActiveLayer = 0;
+let homeHeroTimer = null;
+let homeHeroLayers = null;
 
-    const publishedImages = Array.isArray(images) ? images : [];
+const HOME_HERO_INTERVAL_MS = 2500;
 
-    // Prefer the separately fetched admin selection, even if unpublished.
-    // Otherwise preserve the existing featured/published fallback.
-    const selectedImage = selectedHomeHero || publishedImages.find(
-        image => image.is_home_hero
-    ) || publishedImages.find(
-        image => image.is_featured
-    ) || publishedImages[0] || null;
+function ensureHomeHeroLayers() {
+    if (!heroImage) return null;
 
-    if (!selectedImage || !selectedImage.file_url) {
-        heroImage.hidden = true;
+    let secondary = document.getElementById("homeHeroImageSecondary");
+
+    if (!secondary) {
+        secondary = document.createElement("img");
+        secondary.id = "homeHeroImageSecondary";
+        secondary.className = heroImage.className + " home-hero-image-secondary";
+        secondary.alt = "";
+        secondary.setAttribute("aria-hidden", "true");
+        secondary.decoding = "async";
+        secondary.fetchPriority = "low";
+        heroImage.insertAdjacentElement("afterend", secondary);
+    }
+
+    return [heroImage, secondary];
+}
+
+function stopHomeHeroSlideshow() {
+    if (homeHeroTimer) {
+        window.clearInterval(homeHeroTimer);
+        homeHeroTimer = null;
+    }
+}
+
+function startHomeHeroSlideshow(slides) {
+    stopHomeHeroSlideshow();
+
+    homeHeroSlides = (Array.isArray(slides) ? slides : [])
+        .filter(slide => slide && slide.file_url);
+
+    homeHeroLayers = ensureHomeHeroLayers();
+
+    if (!homeHeroLayers || homeHeroSlides.length === 0) {
+        if (heroImage) heroImage.hidden = true;
         return;
     }
 
-    heroImage.hidden = false;
-    heroImage.src = selectedImage.file_url;
+    const [firstLayer, secondLayer] = homeHeroLayers;
+    homeHeroCurrentIndex = 0;
+    homeHeroActiveLayer = 0;
 
-    heroImage.alt =
-        selectedImage.title || "Bali photography";
+    firstLayer.hidden = false;
+    secondLayer.hidden = false;
+    firstLayer.classList.remove("is-active");
+    secondLayer.classList.remove("is-active");
 
+    firstLayer.onload = () => firstLayer.classList.add("is-active");
+    firstLayer.onerror = () => {
+        console.error("Homepage hero image failed:", firstLayer.src);
+        firstLayer.classList.remove("is-active");
+    };
+    firstLayer.alt = homeHeroSlides[0].title || "ZIRIA photography";
+    firstLayer.src = homeHeroSlides[0].file_url;
 
-    heroImage.addEventListener(
-        "error",
-        function () {
+    // Cached images may already be complete before the load callback runs.
+    if (firstLayer.complete && firstLayer.naturalWidth > 0) {
+        firstLayer.classList.add("is-active");
+    }
 
-            heroImage.hidden = true;
+    // A single selected image behaves as a static hero.
+    // Reduced-motion users also get a stable first image.
+    const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-            console.error(
-                "Hero image loading failed:",
-                selectedImage.file_url
-            );
+    if (homeHeroSlides.length < 2 || reduceMotion) return;
 
-        },
-        { once: true }
+    homeHeroTimer = window.setInterval(() => {
+        if (!document.hidden) advanceHomeHeroSlide();
+    }, HOME_HERO_INTERVAL_MS);
+}
 
-    );
+function advanceHomeHeroSlide() {
+    if (!homeHeroLayers || homeHeroSlides.length < 2) return;
 
+    const nextIndex = (homeHeroCurrentIndex + 1) % homeHeroSlides.length;
+    const nextSlide = homeHeroSlides[nextIndex];
+    const incomingLayerIndex = homeHeroActiveLayer === 0 ? 1 : 0;
+    const outgoingLayerIndex = homeHeroActiveLayer;
+    const incomingLayer = homeHeroLayers[incomingLayerIndex];
+    const outgoingLayer = homeHeroLayers[outgoingLayerIndex];
 
-    // Use another image for the About section.
+    // Preload before swapping to avoid flashes or empty frames.
+    const preload = new Image();
+    preload.decoding = "async";
 
-    const aboutSelectedImage = publishedImages.find(
-        image => String(image.id) !== String(selectedImage.id)
-    ) || publishedImages[0] || selectedImage;
+    preload.onload = () => {
+        let activated = false;
+        const activateIncomingLayer = () => {
+            if (activated) return;
+            activated = true;
+            incomingLayer.classList.add("is-active");
+            outgoingLayer.classList.remove("is-active");
+            homeHeroCurrentIndex = nextIndex;
+            homeHeroActiveLayer = incomingLayerIndex;
+        };
 
-    aboutImage.src = aboutSelectedImage.file_url;
+        incomingLayer.onload = activateIncomingLayer;
+        incomingLayer.onerror = () => {
+            console.error("Homepage slideshow image failed:", nextSlide.file_url);
+        };
+        incomingLayer.alt = nextSlide.title || "ZIRIA photography";
+        incomingLayer.src = nextSlide.file_url;
+        incomingLayer.hidden = false;
 
-    aboutImage.alt =
-        aboutSelectedImage.title || "Studio photography";
+        // Use two frames for a clean opacity transition; handle cache hits too.
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (incomingLayer.complete && incomingLayer.naturalWidth > 0) {
+                    activateIncomingLayer();
+                }
+            });
+        });
+    };
 
+    preload.onerror = () => {
+        console.warn("Skipping unavailable homepage slide:", nextSlide.file_url);
+        homeHeroCurrentIndex = nextIndex;
+    };
 
-    aboutImage.addEventListener(
-        "error",
-        function () {
+    preload.src = nextSlide.file_url;
+}
 
+function renderHero(images, selectedHomeHeroSlides = []) {
+    const publishedImages = Array.isArray(images) ? images : [];
+    const selectedSlides = Array.isArray(selectedHomeHeroSlides)
+        ? selectedHomeHeroSlides
+        : selectedHomeHeroSlides && selectedHomeHeroSlides.file_url
+            ? [selectedHomeHeroSlides]
+            : [];
+
+    // Use all selected homepage slides. If none have been chosen, retain
+    // the existing featured-published-photo fallback.
+    const slides = selectedSlides.length
+        ? selectedSlides
+        : [publishedImages.find(image => image.is_featured) || publishedImages[0]].filter(Boolean);
+
+    startHomeHeroSlideshow(slides);
+
+    // The About image always comes from published photography, not drafts.
+    const aboutSelectedImage = publishedImages[1] || publishedImages[0] || null;
+
+    if (aboutSelectedImage && aboutSelectedImage.file_url) {
+        aboutImage.hidden = false;
+        aboutImage.src = aboutSelectedImage.file_url;
+        aboutImage.alt = aboutSelectedImage.title || "Studio photography";
+        aboutImage.onerror = function () {
             aboutImage.hidden = true;
-
-            if (aboutImageFallback) {
-                aboutImageFallback.hidden = false;
-            }
-
-        },
-        { once: true }
-
-    );
-
+            if (aboutImageFallback) aboutImageFallback.hidden = false;
+        };
+    } else if (aboutImageFallback) {
+        aboutImage.hidden = true;
+        aboutImageFallback.hidden = false;
+    }
 }
 
 
