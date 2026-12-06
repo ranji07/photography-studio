@@ -441,6 +441,7 @@ let homeHeroCurrentIndex = 0;
 let homeHeroActiveLayer = 0;
 let homeHeroTimer = null;
 let homeHeroLayers = null;
+let homeHeroIsTransitioning = false;
 
 const HOME_HERO_INTERVAL_MS = 2500;
 
@@ -472,6 +473,8 @@ function stopHomeHeroSlideshow() {
 
 function startHomeHeroSlideshow(slides) {
     stopHomeHeroSlideshow();
+
+    homeHeroIsTransitioning = false;
 
     homeHeroSlides = (Array.isArray(slides) ? slides : [])
         .filter(slide => slide && slide.file_url);
@@ -513,12 +516,12 @@ function startHomeHeroSlideshow(slides) {
     if (homeHeroSlides.length < 2 || reduceMotion) return;
 
     homeHeroTimer = window.setInterval(() => {
-        if (!document.hidden) advanceHomeHeroSlide();
+        if (!document.hidden && !homeHeroIsTransitioning) advanceHomeHeroSlide();
     }, HOME_HERO_INTERVAL_MS);
 }
 
 function advanceHomeHeroSlide() {
-    if (!homeHeroLayers || homeHeroSlides.length < 2) return;
+    if (!homeHeroLayers || homeHeroSlides.length < 2 || homeHeroIsTransitioning) return;
 
     const nextIndex = (homeHeroCurrentIndex + 1) % homeHeroSlides.length;
     const nextSlide = homeHeroSlides[nextIndex];
@@ -527,42 +530,51 @@ function advanceHomeHeroSlide() {
     const incomingLayer = homeHeroLayers[incomingLayerIndex];
     const outgoingLayer = homeHeroLayers[outgoingLayerIndex];
 
-    // Preload before swapping to avoid flashes or empty frames.
+    // Lock the slideshow while the next image is loading. This prevents
+    // overlapping requests when a photo takes longer than the slide interval.
+    homeHeroIsTransitioning = true;
+
     const preload = new Image();
     preload.decoding = "async";
 
+    const unlockWithoutChangingSlide = () => {
+        homeHeroIsTransitioning = false;
+    };
+
     preload.onload = () => {
         let activated = false;
+
         const activateIncomingLayer = () => {
             if (activated) return;
             activated = true;
+
             incomingLayer.classList.add("is-active");
             outgoingLayer.classList.remove("is-active");
             homeHeroCurrentIndex = nextIndex;
             homeHeroActiveLayer = incomingLayerIndex;
+            homeHeroIsTransitioning = false;
         };
 
         incomingLayer.onload = activateIncomingLayer;
         incomingLayer.onerror = () => {
             console.error("Homepage slideshow image failed:", nextSlide.file_url);
+            unlockWithoutChangingSlide();
         };
         incomingLayer.alt = nextSlide.title || "ZIRIA photography";
-        incomingLayer.src = nextSlide.file_url;
         incomingLayer.hidden = false;
+        incomingLayer.src = preload.src;
 
-        // Use two frames for a clean opacity transition; handle cache hits too.
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                if (incomingLayer.complete && incomingLayer.naturalWidth > 0) {
-                    activateIncomingLayer();
-                }
-            });
-        });
+        // Handle cached images without activating an old image before the
+        // new source has actually been assigned and decoded by the browser.
+        if (incomingLayer.complete && incomingLayer.naturalWidth > 0 &&
+            incomingLayer.currentSrc === preload.src) {
+            requestAnimationFrame(() => requestAnimationFrame(activateIncomingLayer));
+        }
     };
 
     preload.onerror = () => {
-        console.warn("Skipping unavailable homepage slide:", nextSlide.file_url);
-        homeHeroCurrentIndex = nextIndex;
+        console.warn("Could not load homepage slide; retaining current image:", nextSlide.file_url);
+        unlockWithoutChangingSlide();
     };
 
     preload.src = nextSlide.file_url;
@@ -584,10 +596,30 @@ function renderHero(images, selectedHomeHeroSlides = []) {
 
     startHomeHeroSlideshow(slides);
 
-    // The About image always comes from published photography, not drafts.
+    // The updated photographer profile uses its own dedicated cut-out portrait.
+    // Do not inject a second portfolio/hero photograph into the same image frame.
+    const hasDedicatedFounderPortrait = Boolean(
+        document.querySelector(".home-founder-portrait")
+    );
+
+    if (hasDedicatedFounderPortrait) {
+        if (aboutImage) {
+            aboutImage.hidden = true;
+            aboutImage.removeAttribute("src");
+            aboutImage.alt = "";
+        }
+
+        if (aboutImageFallback) {
+            aboutImageFallback.hidden = true;
+        }
+
+        return;
+    }
+
+    // Legacy fallback for older Home markup that has no dedicated founder portrait.
     const aboutSelectedImage = publishedImages[1] || publishedImages[0] || null;
 
-    if (aboutSelectedImage && aboutSelectedImage.file_url) {
+    if (aboutImage && aboutSelectedImage && aboutSelectedImage.file_url) {
         aboutImage.hidden = false;
         aboutImage.src = aboutSelectedImage.file_url;
         aboutImage.alt = aboutSelectedImage.title || "Studio photography";
@@ -595,9 +627,9 @@ function renderHero(images, selectedHomeHeroSlides = []) {
             aboutImage.hidden = true;
             if (aboutImageFallback) aboutImageFallback.hidden = false;
         };
-    } else if (aboutImageFallback) {
+    } else if (aboutImage) {
         aboutImage.hidden = true;
-        aboutImageFallback.hidden = false;
+        if (aboutImageFallback) aboutImageFallback.hidden = false;
     }
 }
 

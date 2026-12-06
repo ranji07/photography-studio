@@ -553,3 +553,155 @@ html.has-story-reveal .story-reveal.is-revealed {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   ZIRIA — PHOTOGRAPHER PORTRAIT FRAME POLISH
+   Prevents the homepage slideshow image from appearing in
+   the photographer portrait frame and adds a premium backdrop.
+   ========================================================= */
+
+/* Keep hero slideshow layers confined to the hero section. */
+.home-page .home-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.home-page .home-hero .home-hero-image {
+    position: absolute;
+    inset: 0;
+}
+
+/* Premium portrait backdrop: charcoal, warm bronze and soft gold light. */
+.home-page .home-founder-image,
+.about-page .about-image-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    border: 1px solid rgba(200, 169, 110, 0.28);
+    background:
+        radial-gradient(
+            ellipse at 50% 76%,
+            rgba(200, 169, 110, 0.25) 0%,
+            rgba(200, 169, 110, 0.08) 30%,
+            transparent 58%
+        ),
+        radial-gradient(
+            ellipse at 50% 25%,
+            rgba(91, 105, 101, 0.19) 0%,
+            transparent 54%
+        ),
+        repeating-linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.012) 0,
+            rgba(255, 255, 255, 0.012) 1px,
+            transparent 1px,
+            transparent 7px
+        ),
+        linear-gradient(
+            145deg,
+            #24231f 0%,
+            #151410 48%,
+            #090908 100%
+        );
+
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.30),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+/* Soft halo behind the photographer. */
+.home-page .home-founder-image::before,
+.about-page .about-image-section::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    bottom: 7%;
+
+    width: 74%;
+    height: 62%;
+
+    transform: translateX(-50%);
+    border-radius: 50%;
+
+    background: radial-gradient(
+        ellipse,
+        rgba(218, 183, 117, 0.20) 0%,
+        rgba(155, 123, 74, 0.09) 42%,
+        transparent 72%
+    );
+
+    filter: blur(18px);
+    pointer-events: none;
+}
+
+/* Fine inset champagne frame. */
+.home-page .home-founder-image::after,
+.about-page .about-image-section::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 18px;
+
+    border: 1px solid rgba(216, 187, 130, 0.20);
+    pointer-events: none;
+}
+
+/* Keep the founder cut-out above the backdrop. */
+.home-page .home-founder-image .home-founder-portrait,
+.about-page .about-image-section img {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+    width: min(88%, 540px);
+    height: 500px;
+    max-width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+
+    object-fit: contain;
+    object-position: center bottom;
+
+    filter:
+        drop-shadow(0 16px 28px rgba(0, 0, 0, 0.35))
+        drop-shadow(0 0 18px rgba(200, 169, 110, 0.07));
+}
+
+/*
+ * Defensive safeguard:
+ * The legacy Supabase-loaded About image is a sibling of the new
+ * founder portrait. Keep it hidden so it cannot show a second
+ * gallery/hero photo inside the photographer frame.
+ */
+.home-page .home-founder-image
+.home-founder-portrait ~ #homeAboutImage {
+    display: none !important;
+}
+
+.home-page .home-founder-image .home-founder-portrait {
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .home-page .home-founder-image {
+        min-height: 440px;
+        padding: 20px 14px 0;
+    }
+
+    .home-page .home-founder-image .home-founder-portrait {
+        width: min(92%, 430px);
+        height: 430px;
+    }
+
+    .home-page .home-founder-image::after,
+    .about-page .about-image-section::after {
+        inset: 12px;
+    }
+
+    .about-page .about-image-section img {
+        height: 430px;
+    }
+}

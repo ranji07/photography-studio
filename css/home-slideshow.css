@@ -1,16 +1,39 @@
 /* =========================================================
-   ZIRIA HOME HERO — ADMIN-MANAGED CROSSFADE SLIDESHOW
-   Load this stylesheet AFTER home.css and luxury-theme.css.
+   ZIRIA HOME HERO — CLEAN, FULL-COLOUR SLIDESHOW
+   Load AFTER home.css and luxury-theme.css.
+   The photos remain fully opaque; only the crossfade between
+   the two image layers uses opacity.
    ========================================================= */
 
+.home-page .home-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #090908;
+    min-height: clamp(620px, 76vh, 860px);
+}
+
+/* Desktop: keep the slideshow on the right, with no mask or gradient. */
 .home-page .home-hero .home-hero-image {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 64%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    z-index: 0;
     opacity: 0;
     transform: scale(1.025);
     transition:
-        opacity 1000ms cubic-bezier(0.22, 0.61, 0.36, 1),
+        opacity 900ms ease-in-out,
         transform 2500ms ease-out;
     will-change: opacity, transform;
     pointer-events: none;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
 }
 
 .home-page .home-hero .home-hero-image.is-active {
@@ -22,20 +45,117 @@
     z-index: 0;
 }
 
-/* Keep the text and CTA above both image layers. */
+/* Remove the dark gradient/fade overlay completely. */
 .home-page .home-hero .home-hero-overlay {
+    background: transparent !important;
+    background-image: none !important;
+    opacity: 0 !important;
+    pointer-events: none;
     z-index: 1;
 }
 
 .home-page .home-hero .home-hero-content {
+    position: relative;
     z-index: 2;
+    width: min(54%, 720px);
+    max-width: 720px;
+}
+
+/* Tablet: give the photograph more room without covering the copy. */
+@media (max-width: 900px) and (min-width: 641px) {
+    .home-page .home-hero {
+        min-height: 720px;
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+
+    .home-page .home-hero .home-hero-image {
+        width: 62%;
+        object-position: 58% center;
+    }
+
+    .home-page .home-hero .home-hero-content {
+        width: 58%;
+    }
+}
+
+/* Mobile: text first, full-colour image below it. Avoid tiny/cropped faces. */
+@media (max-width: 640px) {
+    .home-page .home-hero {
+        display: flex;
+        align-items: flex-start;
+        min-height: 820px;
+        padding: 112px 22px 0;
+        background: #090908;
+    }
+
+    .home-page .home-hero .home-hero-content {
+        width: 100%;
+        max-width: 100%;
+        z-index: 3;
+    }
+
+    .home-page .home-hero .home-hero-image {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 54%;
+        object-fit: contain;
+        object-position: center bottom;
+        transform: scale(1.01);
+        transition:
+            opacity 900ms ease-in-out,
+            transform 2500ms ease-out;
+    }
+
+    .home-page .home-hero .home-hero-image.is-active {
+        transform: scale(1);
+    }
+
+    .home-page .home-hero .home-hero-overlay {
+        display: none;
+    }
+
+    .home-page .home-hero h1 {
+        font-size: clamp(46px, 12vw, 66px);
+        line-height: 0.98;
+        max-width: 100%;
+    }
+
+    .home-page .home-hero .home-hero-description {
+        max-width: 34rem;
+        font-size: 13px;
+        line-height: 1.75;
+    }
+
+    .home-page .home-hero .home-hero-actions {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 380px) {
+    .home-page .home-hero {
+        min-height: 760px;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .home-page .home-hero .home-hero-image {
+        height: 49%;
+    }
+
+    .home-page .home-hero h1 {
+        font-size: 43px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .home-page .home-hero .home-hero-image,
     .home-page .home-hero .home-hero-image.is-active {
-        opacity: 1;
         transform: none;
-        transition: none;
+        transition: opacity 300ms linear;
     }
 }
