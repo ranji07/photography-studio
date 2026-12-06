@@ -1,0 +1,276 @@
+/* =========================================================
+   ADMIN HOVER SLIDES
+   Media Library "Hover Slides" button + editor modal, and the
+   optional hover photos field in the upload form.
+   ========================================================= */
+
+.hover-slides-upload-group[hidden] {
+    display: none !important;
+}
+
+.media-actions .hover-slides-btn.has-slides {
+    background: var(--admin-gold, #a48b69);
+    color: #171715;
+}
+
+.media-actions .hover-slides-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- Modal ---------- */
+
+.hover-slides-modal .hover-slides-content {
+    max-width: 860px;
+}
+
+.hover-slides-subtitle {
+    margin: 6px 0 0;
+    color: var(--admin-muted, #aaa49a);
+    font-size: 13px;
+}
+
+.hover-slides-block {
+    margin-bottom: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--admin-border, #393832);
+}
+
+.hover-slides-block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+}
+
+.hover-slides-block-head h3 {
+    margin: 0;
+    color: var(--admin-text, #f3f0e9);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.hover-slides-block-head > span {
+    color: var(--admin-gold-light, #c0a783);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hover-slides-hint {
+    margin: 10px 0 0;
+    color: var(--admin-subtle, #858078);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.hover-slides-status {
+    margin: 10px 0 0;
+    color: var(--admin-success, #8dc69a);
+    font-size: 12px;
+}
+
+.hover-slides-status.is-error {
+    color: var(--admin-danger, #e58b82);
+}
+
+.hover-slides-status:empty {
+    display: none;
+}
+
+/* Current slides strip */
+.hover-slides-strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
+}
+
+.hover-slide-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--admin-border-light, #514e46);
+    border-radius: 6px;
+    background: var(--admin-surface-2, #292822);
+}
+
+.hover-slide-item.is-cover {
+    border-style: dashed;
+    opacity: 0.85;
+}
+
+.hover-slide-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 4px;
+    background: var(--admin-input, #171715);
+}
+
+.hover-slide-label {
+    color: var(--admin-muted, #aaa49a);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.hover-slide-controls {
+    display: flex;
+    gap: 4px;
+}
+
+.hover-slide-controls button {
+    flex: 1;
+    min-height: 28px;
+    padding: 0;
+    border: 1px solid #5b5141;
+    border-radius: 4px;
+    background: #464033;
+    color: var(--admin-gold-light, #c0a783);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.hover-slide-controls button:hover:not(:disabled) {
+    background: var(--admin-gold, #a48b69);
+    color: #171715;
+}
+
+.hover-slide-controls button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.hover-slide-controls .is-remove {
+    background: #4d2c29;
+    border-color: #6b3a35;
+    color: #efb3ab;
+}
+
+.hover-slides-empty {
+    grid-column: 2 / -1;
+    align-self: center;
+    color: var(--admin-subtle, #858078);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Upload button */
+.hover-slides-upload {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 4px;
+    background: var(--admin-gold, #a48b69);
+    color: #171715;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hover-slides-upload:hover,
+.hover-slides-upload:focus-within {
+    background: var(--admin-gold-light, #c0a783);
+}
+
+.hover-slides-upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.hover-slides-upload:has(input:disabled) {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+/* Library picker */
+.hover-slides-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hover-slides-filters select,
+.hover-slides-filters input {
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--admin-border-light, #514e46);
+    border-radius: 4px;
+    background: var(--admin-input, #171715);
+    color: var(--admin-text, #f3f0e9);
+    font: inherit;
+    font-size: 12px;
+}
+
+.hover-slides-library {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hover-library-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--admin-border, #393832);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--admin-muted, #aaa49a);
+    font-size: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hover-library-item:hover:not(:disabled) {
+    border-color: var(--admin-gold, #a48b69);
+    background: var(--admin-surface-2, #292822);
+}
+
+.hover-library-item:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.hover-library-item.is-chosen {
+    opacity: 0.55;
+    border-color: var(--admin-gold, #a48b69);
+}
+
+.hover-library-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+.hover-library-item span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+    .hover-slides-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hover-slides-library {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

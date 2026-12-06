@@ -803,6 +803,54 @@ function renderFeaturedPhotography(images) {
 
         featuredGallery.appendChild(card);
 
+        card.dataset.mediaId = item.id;
+
+    });
+
+
+    setupFeaturedHoverSlides(selectedImages);
+
+}
+
+
+// ==========================================
+// FEATURED PHOTOGRAPHY HOVER SLIDESHOW
+// Uses the photo's admin-chosen hover slides,
+// otherwise the rest of its story.
+// ==========================================
+
+async function setupFeaturedHoverSlides(items) {
+
+    if (!window.ZiriaHoverSlideshow) {
+        return;
+    }
+
+    const sets =
+        await window.ZiriaHoverSlideshow.loadPhotoSets(supabaseClient);
+
+    items.forEach(item => {
+
+        const card = featuredGallery.querySelector(
+            `.home-featured-card[data-media-id="${CSS.escape(String(item.id))}"]`
+        );
+
+        const imageWrap = card &&
+            card.querySelector(".home-featured-image-wrap");
+
+        if (!imageWrap || !imageWrap.querySelector("img")) {
+            return;
+        }
+
+        const urls = window.ZiriaHoverSlideshow.slidesForPhoto(
+            sets,
+            item.id,
+            item.file_url
+        );
+
+        if (urls) {
+            window.ZiriaHoverSlideshow.attach(imageWrap, urls);
+        }
+
     });
 
 }

@@ -14,6 +14,7 @@
     <!-- Admin Styles -->
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/luxury-theme.css">
+    <link rel="stylesheet" href="../css/hover-slides-admin.css">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,6 +202,32 @@
                 <small id="fileHelp">
                     Accepted: JPG, PNG, WebP.
                     Large photos are optimised automatically before upload.
+                </small>
+
+            </div>
+
+
+            <!-- Hover Slideshow Photos (photos only) -->
+
+            <div class="form-group hover-slides-upload-group" id="hoverSlidesGroup">
+
+                <label for="hoverSlideFiles">
+                    Hover slideshow photos (optional)
+                </label>
+
+                <input
+                        type="file"
+                        id="hoverSlideFiles"
+                        name="hoverSlideFiles"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                >
+
+                <small>
+                    Up to 8 extra photos that fade in when visitors point at this
+                    photo on the Home and Portfolio pages. They are saved as drafts,
+                    so they only appear on hover. Change them any time with the
+                    Hover Slides button in the Media Library below.
                 </small>
 
             </div>
@@ -789,6 +816,7 @@
 
 <!-- Upload Functionality -->
 <script src="../js/admin/image-compress.js"></script>
+<script src="../js/admin/hover-slides.js"></script>
 <script src="../js/admin/upload.js"></script>
 
 <!-- Media Library Functionality -->

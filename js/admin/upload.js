@@ -8,6 +8,15 @@ const fileInput = document.getElementById("mediaFile");
 const uploadButton = document.getElementById("uploadBtn");
 const uploadMessage = document.getElementById("uploadMessage");
 const logoutButton = document.getElementById("logoutBtn");
+const hoverSlidesGroup = document.getElementById("hoverSlidesGroup");
+const hoverSlideFilesInput = document.getElementById("hoverSlideFiles");
+
+// Hover slideshow photos only apply to photographs.
+function updateHoverSlidesVisibility() {
+    if (hoverSlidesGroup) {
+        hoverSlidesGroup.hidden = mediaTypeSelect.value === "video";
+    }
+}
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -73,6 +82,7 @@ mediaTypeSelect.addEventListener("change", function () {
             "Accepted: MP4 videos. Maximum size: 50 MB.";
     }
     fileInput.value = "";
+    updateHoverSlidesVisibility();
 });
 
 
@@ -115,9 +125,10 @@ function createStoragePath(file, mediaType) {
         .pop()
         .toLowerCase();
 
-    const folder = mediaType === "image"
-        ? "photos"
-        : "videos";
+    // The form sends "photo" or "video".
+    const folder = mediaType === "video"
+        ? "videos"
+        : "photos";
 
     return `${folder}/${crypto.randomUUID()}.${extension}`;
 }
@@ -237,7 +248,7 @@ console.log("Media Type JSON:", JSON.stringify(mediaType));
         console.log("Database Media Type:", dbMediaType);
 
         // Insert media details into database
-        const { error: databaseError } = await window.supabaseClient
+        const { data: insertedMedia, error: databaseError } = await window.supabaseClient
             .from("media")
             .insert({
                 title: title,
@@ -247,7 +258,9 @@ console.log("Media Type JSON:", JSON.stringify(mediaType));
                 file_url: fileUrl,
                 storage_path: storagePath,
                 is_published: isPublished
-            });
+            })
+            .select("id")
+            .single();
 
         if (databaseError) {
             throw databaseError;
@@ -257,13 +270,29 @@ console.log("Media Type JSON:", JSON.stringify(mediaType));
             throw databaseError;
         }
 
-        showMessage("Media uploaded successfully!" + compressionNote);
+        // The main photo is saved; from here on, never roll it back.
+        storageUploadCompleted = false;
+
+        // Optional hover slideshow photos, saved as drafts.
+        const hoverNote = await uploadHoverSlides(
+            mediaType,
+            insertedMedia && insertedMedia.id,
+            title,
+            categoryId
+        );
+
+        showMessage("Media uploaded successfully!" + compressionNote + hoverNote);
+
+        if (typeof loadMediaLibrary === "function") {
+            loadMediaLibrary();
+        }
 
         uploadForm.reset();
 
         fileInput.accept = "image/jpeg,image/png,image/webp";
         document.getElementById("fileHelp").textContent =
             "Accepted: JPG, PNG, WebP. Large photos are optimised automatically before upload.";
+        updateHoverSlidesVisibility();
 
     } catch (error) {
         console.error("Media upload failed:", error);
@@ -290,6 +319,60 @@ console.log("Media Type JSON:", JSON.stringify(mediaType));
         uploadButton.textContent = "Upload Media";
     }
 });
+
+
+// Upload the optional hover slideshow photos and link them to the
+// photo that was just created. Returns a note for the status message.
+async function uploadHoverSlides(mediaType, mediaId, title, categoryId) {
+    const files = hoverSlideFilesInput
+        ? Array.from(hoverSlideFilesInput.files || [])
+        : [];
+
+    if (mediaType !== "photo" || files.length === 0 || !mediaId) {
+        return "";
+    }
+
+    if (!window.ZiriaHoverSlides) {
+        return " Hover photos were skipped (editor not loaded).";
+    }
+
+    const limit = window.ZiriaHoverSlides.MAX_SLIDES;
+    const selected = files.slice(0, limit);
+    const slideIds = [];
+    const failed = [];
+
+    for (let index = 0; index < selected.length; index++) {
+        uploadButton.textContent = `Hover photo ${index + 1} of ${selected.length}...`;
+
+        try {
+            const { media } = await window.ZiriaHoverSlides.uploadPhoto(selected[index], {
+                title: `${title} · hover ${index + 1}`,
+                categoryId,
+                isPublished: false
+            });
+
+            slideIds.push(media.id);
+        } catch (error) {
+            console.error("Hover photo upload failed:", error);
+            failed.push(selected[index].name);
+        }
+    }
+
+    if (slideIds.length === 0) {
+        return ` Hover photos could not be uploaded${failed.length ? `: ${failed.join(", ")}` : ""}.`;
+    }
+
+    try {
+        await window.ZiriaHoverSlides.saveSlides(mediaId, slideIds);
+    } catch (error) {
+        console.error("Hover slides link failed:", error);
+        return ` ${slideIds.length} hover photo(s) uploaded as drafts, but linking failed: ${error.message}`;
+    }
+
+    return ` ${slideIds.length} hover photo${slideIds.length === 1 ? "" : "s"} added.` +
+        (failed.length ? ` Failed: ${failed.join(", ")}.` : "") +
+        (files.length > limit ? ` Only the first ${limit} were used.` : "");
+}
 
 
 // Logout

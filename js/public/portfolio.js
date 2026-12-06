@@ -43,8 +43,8 @@ const lightboxCounter =
 
 let currentPortfolioItems = [];
 
-// Hover slideshow sets: media id -> photos from the same story.
-let portfolioSlideSets = new Map();
+// Hover slideshow sets (admin-chosen slides, else the photo's story).
+let portfolioSlideSets = null;
 
 let currentLightboxItems = [];
 
@@ -334,7 +334,7 @@ function renderPortfolio(items) {
 
         portfolioGrid.appendChild(card);
 
-        attachPortfolioSlideshow(imageButton, item.id);
+        attachPortfolioSlideshow(imageButton, item.id, item.file_url);
 
     });
 
@@ -347,8 +347,16 @@ function renderPortfolio(items) {
 // rest of that story's photographs on hover.
 // ==========================================
 
-function attachPortfolioSlideshow(imageButton, mediaId) {
-    const urls = portfolioSlideSets.get(String(mediaId));
+function attachPortfolioSlideshow(imageButton, mediaId, ownUrl) {
+    if (!portfolioSlideSets || !window.ZiriaHoverSlideshow) {
+        return;
+    }
+
+    const urls = window.ZiriaHoverSlideshow.slidesForPhoto(
+        portfolioSlideSets,
+        mediaId,
+        ownUrl
+    );
 
     if (urls && window.ZiriaHoverSlideshow) {
         window.ZiriaHoverSlideshow.attach(imageButton, urls);
@@ -360,9 +368,12 @@ async function loadPortfolioSlides() {
         return;
     }
 
-    const sets = await window.ZiriaHoverSlideshow.loadStorySets(supabaseClient);
+    portfolioSlideSets =
+        await window.ZiriaHoverSlideshow.loadPhotoSets(supabaseClient);
 
-    portfolioSlideSets = sets.byMedia;
+    const urlById = new Map(
+        currentPortfolioItems.map(item => [String(item.id), item.file_url])
+    );
 
     portfolioGrid
         .querySelectorAll(".portfolio-card[data-media-id]")
@@ -370,7 +381,11 @@ async function loadPortfolioSlides() {
             const imageButton = card.querySelector(".portfolio-image-button");
 
             if (imageButton) {
-                attachPortfolioSlideshow(imageButton, card.dataset.mediaId);
+                attachPortfolioSlideshow(
+                    imageButton,
+                    card.dataset.mediaId,
+                    urlById.get(card.dataset.mediaId)
+                );
             }
         });
 }

@@ -21,7 +21,10 @@
 
     const FIRST_DELAY_MS = 450;
     const INTERVAL_MS = 1300;
-    const MAX_SLIDES = 6;
+    // Photo + up to 8 admin-chosen hover slides.
+    const MAX_SLIDES = 9;
+    // Story-based slideshows use the story's first 6 photos.
+    const STORY_SLIDES = 6;
 
     const canHover = window.matchMedia
         ? window.matchMedia("(hover: hover) and (pointer: fine)").matches
@@ -31,7 +34,7 @@
         ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
         : false;
 
-    function uniqueUrls(urls) {
+    function uniqueUrls(urls, limit = MAX_SLIDES) {
         const seen = new Set();
 
         return (urls || []).filter(url => {
@@ -41,7 +44,7 @@
 
             seen.add(url);
             return true;
-        }).slice(0, MAX_SLIDES);
+        }).slice(0, limit);
     }
 
     function preload(url) {
@@ -329,7 +332,7 @@
 
                     result.byProject.set(
                         String(projectId),
-                        uniqueUrls([cover, ...urls])
+                        uniqueUrls([cover, ...urls], STORY_SLIDES)
                     );
 
                     items.forEach(item => {
@@ -337,7 +340,7 @@
                         if (!result.byMedia.has(String(item.mediaId))) {
                             result.byMedia.set(
                                 String(item.mediaId),
-                                uniqueUrls([item.url, ...urls])
+                                uniqueUrls([item.url, ...urls], STORY_SLIDES)
                             );
                         }
                     });
@@ -352,5 +355,78 @@
         return storySetsPromise;
     }
 
-    window.ZiriaHoverSlideshow = { attach, loadStorySets };
+    // ------------------------------------------
+    // Photo sets: admin-chosen hover slides per photo
+    // (media.hover_slide_ids via the get_hover_slides function),
+    // falling back to the photo's story.
+    // ------------------------------------------
+
+    let photoSetsPromise = null;
+
+    function loadPhotoSets(db) {
+        if (photoSetsPromise) {
+            return photoSetsPromise;
+        }
+
+        photoSetsPromise = (async () => {
+            const custom = new Map();
+
+            if (db && canHover && !reduceMotion) {
+                try {
+                    const { data, error } = await db.rpc("get_hover_slides");
+
+                    if (!error && Array.isArray(data)) {
+                        data.forEach(row => {
+                            if (row && row.media_id && Array.isArray(row.slide_urls) &&
+                                row.slide_urls.length > 0) {
+                                custom.set(String(row.media_id), row.slide_urls);
+                            }
+                        });
+                    }
+                    // An error here usually means the SQL has not been run
+                    // yet; story-based slides still work.
+                } catch (error) {
+                    console.warn("Hover slides could not be loaded:", error);
+                }
+            }
+
+            const stories = await loadStorySets(db);
+
+            return {
+                custom,
+                byMedia: stories.byMedia,
+                byProject: stories.byProject
+            };
+        })();
+
+        return photoSetsPromise;
+    }
+
+    // Slides for one photo: its own hover slides if the admin set any,
+    // otherwise the rest of its story. ownUrl is shown first.
+    function slidesForPhoto(sets, mediaId, ownUrl) {
+        if (!sets) {
+            return null;
+        }
+
+        const key = String(mediaId);
+
+        if (sets.custom && sets.custom.has(key)) {
+            return uniqueUrls([ownUrl, ...sets.custom.get(key)]);
+        }
+
+        if (sets.byMedia && sets.byMedia.has(key)) {
+            return sets.byMedia.get(key);
+        }
+
+        return null;
+    }
+
+    window.ZiriaHoverSlideshow = {
+        attach,
+        loadStorySets,
+        loadPhotoSets,
+        slidesForPhoto,
+        MAX_SLIDES
+    };
 })();

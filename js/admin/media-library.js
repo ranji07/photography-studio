@@ -7,6 +7,7 @@ const libraryMessage = document.getElementById("libraryMessage");
 const ADMIN_UID = "48e6ddb7-5212-4682-aa9c-c34b3ed4ed93";
 let mediaItems = [];
 let categories = [];
+let hoverSlidesAvailable = true;
 const editMediaModal = document.getElementById("editMediaModal");
 const editMediaForm = document.getElementById("editMediaForm");
 
@@ -70,9 +71,7 @@ async function loadMediaLibrary() {
     mediaGrid.innerHTML = "<p>Loading media...</p>";
     showLibraryMessage("");
 
-    const { data, error } = await window.supabaseClient
-        .from("media")
-        .select(`
+    const baseColumns = `
             id,
             title,
             description,
@@ -83,9 +82,25 @@ async function loadMediaLibrary() {
             is_published,
             is_home_hero,
             home_hero_order,
-            created_at
-        `)
+            created_at`;
+
+    let { data, error } = await window.supabaseClient
+        .from("media")
+        .select(`${baseColumns}, hover_slide_ids`)
         .order("created_at", { ascending: false });
+
+    // Before database/media-hover-slides.sql is run the column does
+    // not exist; load the library without it instead of failing.
+    if (error && /hover_slide_ids|42703/i.test(`${error.message} ${error.code}`)) {
+        hoverSlidesAvailable = false;
+
+        ({ data, error } = await window.supabaseClient
+            .from("media")
+            .select(baseColumns)
+            .order("created_at", { ascending: false }));
+    } else if (!error) {
+        hoverSlidesAvailable = true;
+    }
 
     if (error) {
         console.error("Media loading error:", error);
@@ -257,6 +272,47 @@ function renderMediaLibrary() {
             }
 
             actions.appendChild(heroButton);
+
+            // Choose the photos that cross-fade on hover (Home + Portfolio).
+            if (window.ZiriaHoverSlides) {
+                const slideCount = (item.hover_slide_ids || []).length;
+                const hoverButton = document.createElement("button");
+
+                hoverButton.type = "button";
+                hoverButton.className = "hover-slides-btn";
+                hoverButton.textContent = slideCount
+                    ? `Hover Slides (${slideCount})`
+                    : "Hover Slides";
+                hoverButton.classList.toggle("has-slides", slideCount > 0);
+
+                if (!hoverSlidesAvailable) {
+                    hoverButton.disabled = true;
+                    hoverButton.title =
+                        "Run database/media-hover-slides.sql in Supabase to enable hover slides.";
+                } else {
+                    hoverButton.title =
+                        "Choose photos that fade in when visitors point at this photo.";
+                    hoverButton.addEventListener("click", () => {
+                        window.ZiriaHoverSlides.open(item, {
+                            mediaItems,
+                            categories,
+                            onSaved: ids => {
+                                loadMediaLibrary();
+
+                                if (ids) {
+                                    showLibraryMessage(
+                                        ids.length
+                                            ? `Hover slides saved (${ids.length} photo${ids.length === 1 ? "" : "s"}).`
+                                            : "Hover slides cleared."
+                                    );
+                                }
+                            }
+                        });
+                    });
+                }
+
+                actions.appendChild(hoverButton);
+            }
         }
 
         actions.appendChild(deleteButton);
