@@ -481,24 +481,28 @@ function startHomeHeroSlideshow(slides) {
 
     homeHeroLayers = ensureHomeHeroLayers();
 
+    // No slides from Supabase: keep the default hero image from the HTML.
     if (!homeHeroLayers || homeHeroSlides.length === 0) {
-        if (heroImage) heroImage.hidden = true;
         return;
     }
 
     const [firstLayer, secondLayer] = homeHeroLayers;
+    const fallbackHeroSrc = firstLayer.getAttribute("src");
     homeHeroCurrentIndex = 0;
     homeHeroActiveLayer = 0;
 
     firstLayer.hidden = false;
     secondLayer.hidden = false;
-    firstLayer.classList.remove("is-active");
+    // Keep the default image visible on the first layer until the
+    // Supabase image replaces it, so the hero never flashes blank.
     secondLayer.classList.remove("is-active");
 
     firstLayer.onload = () => firstLayer.classList.add("is-active");
     firstLayer.onerror = () => {
         console.error("Homepage hero image failed:", firstLayer.src);
-        firstLayer.classList.remove("is-active");
+        if (fallbackHeroSrc && !firstLayer.src.endsWith(fallbackHeroSrc)) {
+            firstLayer.src = fallbackHeroSrc;
+        }
     };
     firstLayer.alt = homeHeroSlides[0].title || "ZIRIA photography";
     firstLayer.src = homeHeroSlides[0].file_url;

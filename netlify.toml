@@ -58,3 +58,51 @@ for = "/assets/*"
 
 [headers.values]
 Cache-Control = "public, max-age=86400"
+
+# ==========================================
+# HIDE DEVELOPMENT / HELPER FILES
+# These live in the repo but should not be
+# downloadable from the public website.
+# ==========================================
+
+[[redirects]]
+from = "/gitcommands.txt"
+to = "/404.html"
+status = 404
+force = true
+
+[[redirects]]
+from = "/audit_public_theme.py"
+to = "/404.html"
+status = 404
+force = true
+
+[[redirects]]
+from = "/install_story_motion.py"
+to = "/404.html"
+status = 404
+force = true
+
+[[redirects]]
+from = "/install_story_motion.ps1"
+to = "/404.html"
+status = 404
+force = true
+
+[[redirects]]
+from = "/database/*"
+to = "/404.html"
+status = 404
+force = true
+
+[[redirects]]
+from = "/package.json"
+to = "/404.html"
+status = 404
+force = true
+
+[[redirects]]
+from = "/package-lock.json"
+to = "/404.html"
+status = 404
+force = true
