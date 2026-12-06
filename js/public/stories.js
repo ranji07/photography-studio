@@ -15,6 +15,7 @@
 
     let allProjects = [];
     let activeFilter = "all";
+    let storySlides = new Map();
 
     if (!db) {
         showError("The website database connection is unavailable.");
@@ -74,6 +75,7 @@
     function createProjectCard(project) {
         const article = document.createElement("article");
         article.className = "story-card";
+        article.dataset.projectId = project.id;
 
         const link = document.createElement("a");
         link.className = "story-card-link";
@@ -126,6 +128,8 @@
         link.append(imageWrap);
         article.append(link, meta, title, excerpt);
 
+        attachStorySlideshow(imageWrap, project.id);
+
         if (project.is_featured) {
             const featured = document.createElement("span");
             featured.className = "story-card-featured";
@@ -134,6 +138,34 @@
         }
 
         return article;
+    }
+
+    // Hover slideshow: cycles through the story's own photographs.
+    function attachStorySlideshow(imageWrap, projectId) {
+        const urls = storySlides.get(String(projectId));
+
+        if (urls && window.ZiriaHoverSlideshow) {
+            window.ZiriaHoverSlideshow.attach(imageWrap, urls, {
+                slideClass: "story-card-image"
+            });
+        }
+    }
+
+    async function loadStorySlides() {
+        if (!window.ZiriaHoverSlideshow) {
+            return;
+        }
+
+        const sets = await window.ZiriaHoverSlideshow.loadStorySets(db);
+        storySlides = sets.byProject;
+
+        grid.querySelectorAll(".story-card[data-project-id]").forEach(card => {
+            const imageWrap = card.querySelector(".story-card-image-wrap");
+
+            if (imageWrap) {
+                attachStorySlideshow(imageWrap, card.dataset.projectId);
+            }
+        });
     }
 
     function renderProjects() {
@@ -267,6 +299,7 @@
 
             renderFilters();
             renderProjects();
+            loadStorySlides();
 
             if (messageElement) {
                 messageElement.textContent = "";

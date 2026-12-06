@@ -43,6 +43,9 @@ const lightboxCounter =
 
 let currentPortfolioItems = [];
 
+// Hover slideshow sets: media id -> photos from the same story.
+let portfolioSlideSets = new Map();
+
 let currentLightboxItems = [];
 
 let currentLightboxIndex = -1;
@@ -192,6 +195,8 @@ async function loadPortfolio() {
 
         renderPortfolio(validPhotos);
 
+        loadPortfolioSlides();
+
     } catch (error) {
 
         console.error(
@@ -230,6 +235,8 @@ function renderPortfolio(items) {
 
         card.dataset.categoryId =
             item.category_id || "";
+
+        card.dataset.mediaId = item.id;
 
 
         const imageButton = document.createElement("button");
@@ -327,8 +334,45 @@ function renderPortfolio(items) {
 
         portfolioGrid.appendChild(card);
 
+        attachPortfolioSlideshow(imageButton, item.id);
+
     });
 
+}
+
+
+// ==========================================
+// HOVER SLIDESHOW
+// Photos that belong to a Story cycle through the
+// rest of that story's photographs on hover.
+// ==========================================
+
+function attachPortfolioSlideshow(imageButton, mediaId) {
+    const urls = portfolioSlideSets.get(String(mediaId));
+
+    if (urls && window.ZiriaHoverSlideshow) {
+        window.ZiriaHoverSlideshow.attach(imageButton, urls);
+    }
+}
+
+async function loadPortfolioSlides() {
+    if (!window.ZiriaHoverSlideshow) {
+        return;
+    }
+
+    const sets = await window.ZiriaHoverSlideshow.loadStorySets(supabaseClient);
+
+    portfolioSlideSets = sets.byMedia;
+
+    portfolioGrid
+        .querySelectorAll(".portfolio-card[data-media-id]")
+        .forEach(card => {
+            const imageButton = card.querySelector(".portfolio-image-button");
+
+            if (imageButton) {
+                attachPortfolioSlideshow(imageButton, card.dataset.mediaId);
+            }
+        });
 }
 
 

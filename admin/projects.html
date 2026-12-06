@@ -160,12 +160,43 @@
                         <div>
                             <h3>Choose project photographs *</h3>
                             <p>
-                                Select published photographs from your Media Library.
-                                Choose one selected photo as the cover.
+                                Tick photographs in the order you want them shown;
+                                the number on each photo is its position. The cover
+                                always comes first. The first 6 photos also play as a
+                                hover slideshow on the Stories and Portfolio pages.
                             </p>
                         </div>
 
                         <span id="selected-photo-count">0 selected</span>
+                    </div>
+
+                    <div class="project-quick-upload">
+                        <div class="project-quick-upload-text">
+                            <strong>Upload new photos for this story</strong>
+                            <span>
+                                Choose several at once. They are optimised for the web,
+                                published to the Media Library and ticked here automatically.
+                            </span>
+                        </div>
+
+                        <div class="project-quick-upload-row">
+                            <select id="project-upload-category"
+                                    aria-label="Category for uploaded photos">
+                                <option value="">Loading categories...</option>
+                            </select>
+
+                            <label class="project-quick-upload-button">
+                                <input id="project-upload-files"
+                                       type="file"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       multiple>
+                                <span>Choose photos</span>
+                            </label>
+                        </div>
+
+                        <p id="project-upload-status"
+                           class="project-quick-upload-status"
+                           role="status"></p>
                     </div>
 
                     <div id="project-media-picker"
@@ -250,6 +281,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/config.js"></script>
 <script src="../js/supabase-client.js"></script>
+<script src="../js/admin/image-compress.js"></script>
 <script src="../js/admin/projects.js"></script>
 
 </body>

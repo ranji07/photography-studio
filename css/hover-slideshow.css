@@ -1,0 +1,95 @@
+/* =========================================================
+   HOVER SLIDESHOW
+   Cross-fading photo layers on Story and Portfolio cards.
+   Pairs with js/public/hover-slideshow.js.
+   ========================================================= */
+
+.has-hover-slideshow {
+    position: relative;
+    overflow: hidden;
+}
+
+.has-hover-slideshow .hover-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition:
+        opacity 600ms ease,
+        transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.has-hover-slideshow .hover-slide.is-visible {
+    opacity: 1;
+}
+
+/* Keep card captions above the slides. */
+.has-hover-slideshow .story-card-overlay,
+.has-hover-slideshow .portfolio-image-fallback {
+    z-index: 3;
+}
+
+/* "5 photos" badge, top right */
+.hover-slide-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 4;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(11, 11, 10, 0.55);
+    color: #f3eee4;
+    font-family: var(--lux-font-body, "Manrope", sans-serif);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+.has-hover-slideshow.is-sliding .hover-slide-badge {
+    opacity: 0;
+}
+
+/* Progress dots, bottom centre, only while sliding */
+.hover-slide-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    z-index: 4;
+    display: flex;
+    gap: 6px;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+.has-hover-slideshow.is-sliding .hover-slide-dots {
+    opacity: 1;
+}
+
+.hover-slide-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transition: background-color 300ms ease, transform 300ms ease;
+}
+
+.hover-slide-dots span.is-active {
+    background: #fff;
+    transform: scale(1.25);
+}
+
+/* Story cards show "Explore this story" at the bottom; lift the dots above it. */
+.story-card-image-wrap.has-hover-slideshow .hover-slide-dots {
+    bottom: 54px;
+}

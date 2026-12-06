@@ -41,10 +41,17 @@
     const refreshButton = document.getElementById("project-refresh-button");
     const logoutButton = document.getElementById("projects-logout");
 
+    const uploadCategory = document.getElementById("project-upload-category");
+    const uploadFiles = document.getElementById("project-upload-files");
+    const uploadStatus = document.getElementById("project-upload-status");
+
     let availableMedia = [];
     let mediaMap = new Map();
     let projects = [];
     let slugManuallyEdited = false;
+
+    // Photo ids in the order the admin ticked them.
+    let selectionOrder = [];
 
     // ------------------------------------------
     // 1. ADMIN AUTHENTICATION
@@ -99,9 +106,16 @@
     }
 
     function getSelectedMediaIds() {
+        const checked = new Set(
+            [...mediaPicker.querySelectorAll(".project-media-checkbox:checked")]
+                .map(input => input.value)
+        );
+
+        // Ticked order first, then anything checked but not tracked.
         const selected = [
-            ...mediaPicker.querySelectorAll(".project-media-checkbox:checked")
-        ].map(input => input.value);
+            ...selectionOrder.filter(id => checked.has(id)),
+            ...[...checked].filter(id => !selectionOrder.includes(id))
+        ];
 
         const coverInput = mediaPicker.querySelector(
             ".project-cover-radio:checked"
@@ -128,6 +142,8 @@
         mediaCount.textContent =
             `${selected.length} selected`;
 
+        const orderedIds = getSelectedMediaIds();
+
         mediaPicker.querySelectorAll(".project-media-option")
             .forEach(card => {
                 const checkbox = card.querySelector(
@@ -135,6 +151,16 @@
                 );
 
                 card.classList.toggle("selected", checkbox.checked);
+
+                const position = orderedIds.indexOf(checkbox.value);
+
+                if (position >= 0) {
+                    card.dataset.order = String(position + 1);
+                    card.classList.toggle("in-slideshow", position < 6);
+                } else {
+                    delete card.dataset.order;
+                    card.classList.remove("in-slideshow");
+                }
             });
     }
 
@@ -195,7 +221,11 @@
             return;
         }
 
+        selectedIds = selectedIds.map(String);
+        preferredCoverId = preferredCoverId == null ? null : String(preferredCoverId);
+
         const selectedSet = new Set(selectedIds);
+        selectionOrder = [...selectedIds];
 
         let coverId = preferredCoverId;
 
@@ -216,7 +246,7 @@
             checkbox.type = "checkbox";
             checkbox.className = "project-media-checkbox";
             checkbox.value = item.id;
-            checkbox.checked = selectedSet.has(item.id);
+            checkbox.checked = selectedSet.has(String(item.id));
 
             const selectText = document.createElement("span");
             selectText.textContent = "Add to this project";
@@ -244,7 +274,7 @@
             radio.name = "project-cover-image";
             radio.className = "project-cover-radio";
             radio.value = item.id;
-            radio.checked = coverId === item.id;
+            radio.checked = coverId === String(item.id);
 
             const coverText = document.createElement("span");
             coverText.textContent = "Use as cover";
@@ -252,6 +282,12 @@
             coverLabel.append(radio, coverText);
 
             checkbox.addEventListener("change", () => {
+                selectionOrder = selectionOrder.filter(id => id !== checkbox.value);
+
+                if (checkbox.checked) {
+                    selectionOrder.push(checkbox.value);
+                }
+
                 if (checkbox.checked) {
                     const existingCover = mediaPicker.querySelector(
                         ".project-cover-radio:checked"
@@ -286,6 +322,7 @@
             radio.addEventListener("change", () => {
                 if (radio.checked && !checkbox.checked) {
                     checkbox.checked = true;
+                    selectionOrder.push(checkbox.value);
                 }
 
                 updateMediaSelectionUI();
@@ -742,6 +779,183 @@
     }
 
     // ------------------------------------------
+    // 9b. QUICK UPLOAD INTO THIS STORY
+    // Uploads several photos at once, publishes them to the
+    // Media Library and ticks them in the picker.
+    // ------------------------------------------
+
+    async function loadUploadCategories() {
+        if (!uploadCategory) {
+            return;
+        }
+
+        const { data, error } = await db
+            .from("categories")
+            .select("id, name")
+            .order("name");
+
+        if (error) {
+            console.error("Category loading error:", error);
+            uploadCategory.innerHTML =
+                '<option value="">Categories unavailable</option>';
+            return;
+        }
+
+        uploadCategory.innerHTML =
+            '<option value="">Choose a category</option>';
+
+        (data || []).forEach(category => {
+            const option = document.createElement("option");
+            option.value = category.id;
+            option.textContent = category.name;
+            uploadCategory.appendChild(option);
+        });
+    }
+
+    function titleFromFileName(name) {
+        const base = String(name || "")
+            .replace(/\.[^.]+$/, "")
+            .replace(/[_-]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        return base || "Untitled photograph";
+    }
+
+    async function uploadOnePhoto(originalFile, categoryId) {
+        let file = originalFile;
+        let note = "";
+
+        if (window.ZiriaImageCompress) {
+            const result = await window.ZiriaImageCompress.compress(file);
+            file = result.file;
+
+            if (!result.skipped) {
+                note = window.ZiriaImageCompress.describe(result);
+            }
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            throw new Error("Only JPG, PNG or WebP photos can be uploaded.");
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+            throw new Error("Photo is larger than 50 MB.");
+        }
+
+        const extension = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const storagePath = `photos/${crypto.randomUUID()}.${extension}`;
+
+        const { error: storageError } = await db
+            .storage
+            .from("portfolio")
+            .upload(storagePath, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+        if (storageError) {
+            throw storageError;
+        }
+
+        const { data: urlData } = db
+            .storage
+            .from("portfolio")
+            .getPublicUrl(storagePath);
+
+        const { data: inserted, error: insertError } = await db
+            .from("media")
+            .insert({
+                title: titleFromFileName(originalFile.name),
+                description: null,
+                category_id: categoryId,
+                media_type: "image",
+                file_url: urlData.publicUrl,
+                storage_path: storagePath,
+                is_published: true
+            })
+            .select("id, title, file_url, media_type, created_at")
+            .single();
+
+        if (insertError) {
+            await db.storage.from("portfolio").remove([storagePath]);
+            throw insertError;
+        }
+
+        return { media: inserted, note };
+    }
+
+    async function handleQuickUpload() {
+        const files = Array.from(uploadFiles.files || []);
+
+        if (files.length === 0) {
+            return;
+        }
+
+        const categoryId = uploadCategory.value;
+
+        if (!categoryId) {
+            uploadStatus.textContent =
+                "Choose a category first, then pick the photos again.";
+            uploadFiles.value = "";
+            uploadCategory.focus();
+            return;
+        }
+
+        uploadFiles.disabled = true;
+        uploadCategory.disabled = true;
+        saveButton.disabled = true;
+
+        // Remember the current picker state so it survives the re-render.
+        const keepSelected = getSelectedMediaIds();
+        const coverInput = mediaPicker.querySelector(".project-cover-radio:checked");
+        const keepCover = coverInput ? coverInput.value : null;
+
+        const added = [];
+        const failed = [];
+
+        for (let index = 0; index < files.length; index++) {
+            const file = files[index];
+
+            uploadStatus.textContent =
+                `Uploading ${index + 1} of ${files.length}: ${file.name}`;
+
+            try {
+                const { media } = await uploadOnePhoto(file, categoryId);
+                added.push(media);
+            } catch (error) {
+                console.error("Quick upload failed:", file.name, error);
+                failed.push(file.name);
+            }
+        }
+
+        if (added.length > 0) {
+            availableMedia = [...added.slice().reverse(), ...availableMedia];
+            mediaMap = new Map(availableMedia.map(item => [item.id, item]));
+
+            renderMediaPicker(
+                [...keepSelected, ...added.map(item => String(item.id))],
+                keepCover
+            );
+        }
+
+        uploadStatus.textContent =
+            `${added.length} of ${files.length} photo${files.length === 1 ? "" : "s"} uploaded and added to this story.` +
+            (failed.length ? ` Failed: ${failed.join(", ")}.` : "") +
+            (added.length ? " Remember to save the project." : "");
+
+        uploadFiles.value = "";
+        uploadFiles.disabled = false;
+        uploadCategory.disabled = false;
+        saveButton.disabled = false;
+    }
+
+    if (uploadFiles) {
+        uploadFiles.addEventListener("change", handleQuickUpload);
+    }
+
+    // ------------------------------------------
     // 10. EVENT LISTENERS
     // ------------------------------------------
 
@@ -818,7 +1032,8 @@
 
         await Promise.all([
             loadAvailableMedia(),
-            loadProjects()
+            loadProjects(),
+            loadUploadCategories()
         ]);
     }
 

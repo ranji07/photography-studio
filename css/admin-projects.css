@@ -527,3 +527,140 @@
         gap: 9px;
     }
 }
+
+/* =========================================================
+   STORY PHOTO ORDER + QUICK UPLOAD
+   ========================================================= */
+
+.project-media-option {
+    position: relative;
+}
+
+/* Position number on each ticked photo */
+.project-media-option[data-order]::before {
+    content: attr(data-order);
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #786346;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Photos 1-6 play in the hover slideshow */
+.project-media-option.in-slideshow::after {
+    content: "Slideshow";
+    position: absolute;
+    top: 36px;
+    right: 6px;
+    z-index: 2;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #fbfbf9;
+    color: #5d4c35;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.project-quick-upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border: 1px dashed #c9bda8;
+    border-radius: 4px;
+    background: #faf8f4;
+}
+
+.project-quick-upload-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 220px;
+    flex: 1 1 280px;
+}
+
+.project-quick-upload-text strong {
+    color: #3e3a33;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.project-quick-upload-text span {
+    color: #878278;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.project-quick-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.project-quick-upload-row select {
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid #d8d2c6;
+    border-radius: 3px;
+    background: #fff;
+    color: #3e3a33;
+    font: inherit;
+    font-size: 12px;
+}
+
+.project-quick-upload-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 3px;
+    background: #786346;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.project-quick-upload-button:hover,
+.project-quick-upload-button:focus-within {
+    background: #5d4c35;
+}
+
+.project-quick-upload-button input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.project-quick-upload-button:has(input:disabled) {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.project-quick-upload-status {
+    flex-basis: 100%;
+    margin: 0;
+    color: #5d4c35;
+    font-size: 12px;
+}
+
+.project-quick-upload-status:empty {
+    display: none;
+}
