@@ -1,121 +1,150 @@
 /* =========================================================
-   ZIRIA HOME HERO — CLEAN, FULL-COLOUR SLIDESHOW
-   Load AFTER home.css and luxury-theme.css.
-   The photos remain fully opaque; only the crossfade between
-   the two image layers uses opacity.
+   ZIRIA HOME HERO — FULL-SCREEN CROSS-FADE SLIDESHOW
+   Load AFTER home.css, luxury-theme.css and
+   brand-story-refinements.css: this file is the final word
+   on the home hero and overrides the older split layout.
+
+   - Every slide covers the whole hero (object-fit: cover).
+   - The incoming slide fades in over the outgoing one
+     (1.4s), so there is never a dark dip between photos.
+   - A soft top/bottom shade keeps the copy readable.
+   - home.js adds a gentle scroll parallax.
    ========================================================= */
+
+.home-page {
+    --home-header-height: 82px;
+    --hero-fade-duration: 1400ms;
+}
 
 .home-page .home-hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - var(--home-header-height));
+    min-height: calc(100svh - var(--home-header-height));
+    padding: 80px 9%;
     background: #090908;
-    min-height: clamp(620px, 76vh, 860px);
 }
 
-/* Desktop: keep the slideshow on the right, with no mask or gradient. */
-.home-page .home-hero .home-hero-image {
+/* Media layer: holds both slide images; moved by the parallax. */
+.home-page .home-hero .home-hero-media {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: auto;
-    width: 64%;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    will-change: transform;
+    transform-origin: center top;
+}
+
+.home-page .home-hero .home-hero-image,
+.home-page .home-hero .home-hero-image.is-loaded,
+.home-page .home-hero .home-hero-image.ziria-hero-photo-enter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
     object-position: center center;
-    z-index: 0;
+
+    /* Outgoing slide: stays fully visible underneath until the
+       incoming slide has finished fading in, then drops out. */
     opacity: 0;
-    transform: scale(1.025);
-    transition:
-        opacity 900ms ease-in-out,
-        transform 2500ms ease-out;
-    will-change: opacity, transform;
+    z-index: 1;
+    transform: none;
+    filter: none;
+    transition: opacity 0s linear var(--hero-fade-duration);
+
+    /* Cancel the older entrance animations from
+       brand-story-refinements.css and story-motion.css; they
+       fight the cross-fade. */
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
     pointer-events: none;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
 }
 
 .home-page .home-hero .home-hero-image.is-active {
     opacity: 1;
-    transform: scale(1);
+    z-index: 2;
+    transition: opacity var(--hero-fade-duration) ease;
 }
 
-.home-page .home-hero .home-hero-image-secondary {
-    z-index: 0;
+.home-page .home-hero .home-hero-image[hidden] {
+    display: block;
+    visibility: hidden;
 }
 
-/* Remove the dark gradient/fade overlay completely. */
+/* Shade: dark at the top (header), light in the middle,
+   darker at the bottom, plus a soft wash behind the copy. */
 .home-page .home-hero .home-hero-overlay {
-    background: transparent !important;
-    background-image: none !important;
-    opacity: 0 !important;
-    pointer-events: none;
+    position: absolute;
+    inset: 0;
     z-index: 1;
+    opacity: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 13, 10, 0.55) 0%,
+            rgba(15, 13, 10, 0.15) 35%,
+            rgba(15, 13, 10, 0.82) 100%
+        ),
+        linear-gradient(
+            90deg,
+            rgba(9, 9, 8, 0.55) 0%,
+            rgba(9, 9, 8, 0.2) 45%,
+            rgba(9, 9, 8, 0) 70%
+        );
 }
 
 .home-page .home-hero .home-hero-content {
     position: relative;
-    z-index: 2;
-    width: min(54%, 720px);
+    z-index: 3;
+    width: min(100%, 720px);
     max-width: 720px;
+    will-change: transform, opacity;
 }
 
-/* Tablet: give the photograph more room without covering the copy. */
-@media (max-width: 900px) and (min-width: 641px) {
+.home-page .home-hero h1,
+.home-page .home-hero .home-hero-description {
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .home-page {
+        --home-header-height: 70px;
+    }
+
     .home-page .home-hero {
-        min-height: 720px;
-        padding-left: 6%;
-        padding-right: 6%;
-    }
-
-    .home-page .home-hero .home-hero-image {
-        width: 62%;
-        object-position: 58% center;
-    }
-
-    .home-page .home-hero .home-hero-content {
-        width: 58%;
+        padding: 72px 6%;
     }
 }
 
-/* Mobile: text first, full-colour image below it. Avoid tiny/cropped faces. */
+/* Mobile: still full-bleed; copy sits in the lower part of the
+   screen so faces in the upper part of the photo stay visible. */
 @media (max-width: 640px) {
     .home-page .home-hero {
-        display: flex;
-        align-items: flex-start;
-        min-height: 820px;
-        padding: 112px 22px 0;
-        background: #090908;
+        align-items: flex-end;
+        padding: 96px 22px 56px;
     }
 
     .home-page .home-hero .home-hero-content {
         width: 100%;
         max-width: 100%;
-        z-index: 3;
-    }
-
-    .home-page .home-hero .home-hero-image {
-        top: auto;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 54%;
-        object-fit: contain;
-        object-position: center bottom;
-        transform: scale(1.01);
-        transition:
-            opacity 900ms ease-in-out,
-            transform 2500ms ease-out;
-    }
-
-    .home-page .home-hero .home-hero-image.is-active {
-        transform: scale(1);
     }
 
     .home-page .home-hero .home-hero-overlay {
-        display: none;
+        background: linear-gradient(
+            180deg,
+            rgba(15, 13, 10, 0.45) 0%,
+            rgba(15, 13, 10, 0.1) 30%,
+            rgba(15, 13, 10, 0.6) 58%,
+            rgba(15, 13, 10, 0.92) 100%
+        );
     }
 
     .home-page .home-hero h1 {
@@ -138,13 +167,8 @@
 
 @media (max-width: 380px) {
     .home-page .home-hero {
-        min-height: 760px;
         padding-left: 18px;
         padding-right: 18px;
-    }
-
-    .home-page .home-hero .home-hero-image {
-        height: 49%;
     }
 
     .home-page .home-hero h1 {
@@ -153,9 +177,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .home-page .home-hero .home-hero-image,
-    .home-page .home-hero .home-hero-image.is-active {
-        transform: none;
-        transition: opacity 300ms linear;
+    .home-page {
+        --hero-fade-duration: 300ms;
+    }
+
+    .home-page .home-hero .home-hero-media,
+    .home-page .home-hero .home-hero-content {
+        transform: none !important;
+        opacity: 1 !important;
     }
 }

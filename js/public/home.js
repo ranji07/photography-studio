@@ -41,6 +41,11 @@ document.addEventListener(
     initializeHomepage
 );
 
+document.addEventListener(
+    "DOMContentLoaded",
+    setupHomeHeroParallax
+);
+
 
 async function initializeHomepage() {
 
@@ -443,7 +448,50 @@ let homeHeroTimer = null;
 let homeHeroLayers = null;
 let homeHeroIsTransitioning = false;
 
-const HOME_HERO_INTERVAL_MS = 2500;
+// Each photo holds for 4.5s, then cross-fades for 1.4s
+// (the fade length lives in css/home-slideshow.css).
+const HOME_HERO_INTERVAL_MS = 5900;
+
+// Scroll parallax: the photo drifts down slower than the page,
+// while the headline rises and fades out.
+function setupHomeHeroParallax() {
+    const hero = document.getElementById("homeHero");
+    const media = document.getElementById("homeHeroMedia");
+    const content = hero && hero.querySelector(".home-hero-content");
+
+    if (!hero || !media || !content) return;
+
+    const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) return;
+
+    let ticking = false;
+
+    const update = () => {
+        ticking = false;
+
+        const heroHeight = hero.offsetHeight || window.innerHeight;
+        const y = Math.min(Math.max(window.scrollY, 0), heroHeight);
+
+        media.style.transform =
+            `translate3d(0, ${(y * 0.27).toFixed(1)}px, 0) scale(${(1 + y / heroHeight * 0.06).toFixed(4)})`;
+
+        content.style.transform =
+            `translate3d(0, ${(-y * 0.2).toFixed(1)}px, 0)`;
+        content.style.opacity =
+            Math.max(0, 1 - y / (heroHeight * 0.75)).toFixed(3);
+    };
+
+    window.addEventListener("scroll", () => {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(update);
+        }
+    }, { passive: true });
+
+    update();
+}
 
 function ensureHomeHeroLayers() {
     if (!heroImage) return null;
@@ -487,30 +535,19 @@ function startHomeHeroSlideshow(slides) {
     }
 
     const [firstLayer, secondLayer] = homeHeroLayers;
-    const fallbackHeroSrc = firstLayer.getAttribute("src");
-    homeHeroCurrentIndex = 0;
-    homeHeroActiveLayer = 0;
 
     firstLayer.hidden = false;
     secondLayer.hidden = false;
-    // Keep the default image visible on the first layer until the
-    // Supabase image replaces it, so the hero never flashes blank.
+
+    // The default image from the HTML stays on the first layer. Treat it
+    // as "the slide before slide 0", so the first Supabase photo
+    // cross-fades in exactly like every later slide (no hard cut, and
+    // the default stays visible if that photo fails to load).
+    firstLayer.classList.add("is-active");
     secondLayer.classList.remove("is-active");
-
-    firstLayer.onload = () => firstLayer.classList.add("is-active");
-    firstLayer.onerror = () => {
-        console.error("Homepage hero image failed:", firstLayer.src);
-        if (fallbackHeroSrc && !firstLayer.src.endsWith(fallbackHeroSrc)) {
-            firstLayer.src = fallbackHeroSrc;
-        }
-    };
-    firstLayer.alt = homeHeroSlides[0].title || "ZIRIA photography";
-    firstLayer.src = homeHeroSlides[0].file_url;
-
-    // Cached images may already be complete before the load callback runs.
-    if (firstLayer.complete && firstLayer.naturalWidth > 0) {
-        firstLayer.classList.add("is-active");
-    }
+    homeHeroActiveLayer = 0;
+    homeHeroCurrentIndex = homeHeroSlides.length - 1;
+    advanceHomeHeroSlide();
 
     // A single selected image behaves as a static hero.
     // Reduced-motion users also get a stable first image.
@@ -525,7 +562,7 @@ function startHomeHeroSlideshow(slides) {
 }
 
 function advanceHomeHeroSlide() {
-    if (!homeHeroLayers || homeHeroSlides.length < 2 || homeHeroIsTransitioning) return;
+    if (!homeHeroLayers || homeHeroSlides.length === 0 || homeHeroIsTransitioning) return;
 
     const nextIndex = (homeHeroCurrentIndex + 1) % homeHeroSlides.length;
     const nextSlide = homeHeroSlides[nextIndex];

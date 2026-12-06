@@ -191,12 +191,16 @@
 
     <section class="home-hero" id="homeHero">
 
-        <img
-                id="homeHeroImage"
-                class="home-hero-image is-active"
-                src="assets/images/hero.jpg"
-                alt="Featured Bali photography"
-                fetchpriority="high">
+        <!-- Full-screen slideshow layers. home.js adds a second <img>
+             here and cross-fades between the two. -->
+        <div class="home-hero-media" id="homeHeroMedia">
+            <img
+                    id="homeHeroImage"
+                    class="home-hero-image is-active"
+                    src="assets/images/hero.jpg"
+                    alt="Featured Bali photography"
+                    fetchpriority="high">
+        </div>
 
         <div class="home-hero-overlay"></div>
 
