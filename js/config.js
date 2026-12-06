@@ -19,7 +19,7 @@ const STUDIO_LOCATION = "Bali, Indonesia";
 // Example format: 6281234567890
 
 const STUDIO_WHATSAPP_NUMBER =
-    "919629488849";
+    "6583716311";
 
 // Replace with actual Instagram profile.
 const STUDIO_INSTAGRAM_URL =
@@ -27,9 +27,9 @@ const STUDIO_INSTAGRAM_URL =
 
     // Public studio contact information
 
-    const STUDIO_EMAIL = "ranjithjith483@gmail.com";
+    const STUDIO_EMAIL = "vishnusuvi7@gmail.com";
 
-    const STUDIO_PHONE = "919629488849";
+    const STUDIO_PHONE = "6583716311";
 
 // Optional social profiles shown in the home footer contact block.
 // Leave as "" to hide a row.

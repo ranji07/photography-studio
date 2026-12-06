@@ -2,6 +2,7 @@ git add -A
 git diff --cached --stat
 git diff --cached --check
 git commit -m "Update ZIRIA website design and latest enhancements"
+git pull origin main
 git push origin HEAD:main
 git status
-git log -1 --oneline 
+git log -1 --oneline
