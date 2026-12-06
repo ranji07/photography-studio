@@ -74,10 +74,16 @@ function createFilmCard(film) {
     // Video element
     const video = document.createElement("video");
 
-    video.src = film.file_url;
     video.controls = true;
-    video.preload = "none";
     video.playsInline = true;
+
+    // Show the film's first frame as its thumbnail.
+    if (window.ZiriaVideoThumbnail) {
+        window.ZiriaVideoThumbnail.prepare(video, film.file_url);
+    } else {
+        video.preload = "metadata";
+        video.src = film.file_url;
+    }
 
     video.setAttribute("aria-label", film.title || "Portfolio film");
 

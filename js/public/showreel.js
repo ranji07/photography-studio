@@ -245,6 +245,14 @@
         preview.poster = fallbackPoster;
         preview.setAttribute("aria-hidden", "true");
 
+        // Replace the generic poster with this film's own first frame.
+        const previewUrl = safeVideoUrl(film.file_url);
+        if (previewUrl && window.ZiriaVideoThumbnail) {
+            window.ZiriaVideoThumbnail.prepare(preview, previewUrl, {
+                dropPosterWhenReady: true
+            });
+        }
+
         const overlay = document.createElement("div");
         overlay.className = "showreel-card-overlay";
 
@@ -303,11 +311,12 @@
             let previewLoaded = false;
 
             button.addEventListener("mouseenter", () => {
-                if (!previewLoaded) {
+                // The thumbnail helper may already have loaded the video.
+                if (!previewLoaded && !preview.getAttribute("src")) {
                     preview.src = safeVideoUrl(film.file_url) || "";
                     preview.load();
-                    previewLoaded = true;
                 }
+                previewLoaded = true;
 
                 if (preview.src) {
                     preview.play().catch(() => {
@@ -320,7 +329,8 @@
                 preview.pause();
 
                 try {
-                    preview.currentTime = 0;
+                    // Return to the thumbnail frame, not a possibly black frame 0.
+                    preview.currentTime = 0.1;
                 } catch (error) {
                     // Ignore browsers that have not loaded media metadata.
                 }

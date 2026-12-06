@@ -920,12 +920,17 @@ function renderFeaturedFilms(videos) {
 
         const source = document.createElement("source");
 
-        source.src = item.file_url;
-
         source.type = "video/mp4";
 
-
         video.appendChild(source);
+
+        // Show the film's first frame as its thumbnail.
+        if (window.ZiriaVideoThumbnail) {
+            window.ZiriaVideoThumbnail.prepare(video, item.file_url);
+        } else {
+            video.preload = "metadata";
+            source.src = item.file_url;
+        }
 
 
         const details = document.createElement("div");
