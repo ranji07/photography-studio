@@ -299,7 +299,7 @@
 
             await loadProjectImages(project);
 
-            document.title = `${project.title} | Photography Studio`;
+            document.title = `${project.title} | ZIRIA Bali`;
 
             const description = document.querySelector(
                 'meta[name="description"]'

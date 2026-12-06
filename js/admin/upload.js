@@ -62,11 +62,11 @@ async function loadCategories() {
 // Change accepted file types based on selected media type
 mediaTypeSelect.addEventListener("change", function () {
 
-    if (this.value === "image") {
+    if (this.value === "photo" || this.value === "image") {
         fileInput.accept =
             "image/jpeg,image/png,image/webp";
         document.getElementById("fileHelp").textContent =
-            "Accepted: JPG, PNG, WebP. Maximum size: 50 MB.";
+            "Accepted: JPG, PNG, WebP. Large photos are optimised automatically before upload.";
     } else {
         fileInput.accept = "video/mp4";
         document.getElementById("fileHelp").textContent =
@@ -160,7 +160,8 @@ uploadForm.addEventListener("submit", async function (event) {
 
         const categoryId = categorySelect.value;
         const mediaType = mediaTypeSelect.value;
-        const file = fileInput.files[0];
+        let file = fileInput.files[0];
+        let compressionNote = "";
 
         const isPublished = document
             .getElementById("isPublished")
@@ -173,6 +174,24 @@ uploadForm.addEventListener("submit", async function (event) {
 
         if (!categoryId) {
             throw new Error("Please select a category.");
+        }
+
+        // Shrink photos to web size before validating and uploading
+        if (file && mediaType === "photo" && window.ZiriaImageCompress) {
+            uploadButton.textContent = "Optimising photo...";
+            showMessage("Optimising photo for the web...");
+
+            const result = await window.ZiriaImageCompress.compress(file);
+
+            file = result.file;
+
+            if (!result.skipped) {
+                compressionNote =
+                    ` Optimised ${window.ZiriaImageCompress.describe(result)}.`;
+            }
+
+            uploadButton.textContent = "Uploading...";
+            showMessage("Uploading...");
         }
 
         const validationError = validateFile(file, mediaType);
@@ -238,13 +257,13 @@ console.log("Media Type JSON:", JSON.stringify(mediaType));
             throw databaseError;
         }
 
-        showMessage("Media uploaded successfully!");
+        showMessage("Media uploaded successfully!" + compressionNote);
 
         uploadForm.reset();
 
         fileInput.accept = "image/jpeg,image/png,image/webp";
         document.getElementById("fileHelp").textContent =
-            "Accepted: JPG, PNG, WebP. Maximum size: 50 MB.";
+            "Accepted: JPG, PNG, WebP. Large photos are optimised automatically before upload.";
 
     } catch (error) {
         console.error("Media upload failed:", error);

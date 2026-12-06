@@ -29,6 +29,8 @@
     const emailInput = document.getElementById("booking-email");
     const phoneInput = document.getElementById("booking-phone");
     const notesInput = document.getElementById("booking-notes");
+    const budgetInput = document.getElementById("booking-budget");
+    const referralInput = document.getElementById("booking-referral");
 
     const consentInput = document.getElementById("booking-consent");
 
@@ -86,6 +88,8 @@
             eventDate: eventDate.value,
             location: locationInput.value.trim(),
             package: getRadioValue("package"),
+            budget: budgetInput ? budgetInput.value.trim() : "",
+            referral: referralInput ? referralInput.value.trim() : "",
             name: nameInput.value.trim(),
             email: emailInput.value.trim().toLowerCase(),
             phone: phoneInput.value.trim(),
@@ -281,9 +285,11 @@
         addReviewRow("Event date", formatDate(data.eventDate));
         addReviewRow("Location", data.location);
         addReviewRow("Collection preference", data.package);
+        addReviewRow("Budget", data.budget);
         addReviewRow("Name", data.name);
         addReviewRow("Email", data.email);
         addReviewRow("Phone", data.phone);
+        addReviewRow("Found us via", data.referral);
         addReviewRow("Creative style", data.creativeStyle);
         addReviewRow("Additional notes", data.notes);
     }
@@ -301,7 +307,9 @@
             `Event type: ${data.eventType || "Not specified"}`,
             `Event location: ${data.location || "Not specified"}`,
             `Collection preference: ${data.package || "Not specified"}`,
+            `Budget: ${data.budget || "Not specified"}`,
             `Creative style: ${data.creativeStyle || "Not specified"}`,
+            `Found us via: ${data.referral || "Not specified"}`,
             "",
             "Additional notes:",
             data.notes || "None",
@@ -344,6 +352,7 @@
             `Event: ${data.eventType}`,
             `Date: ${formatDate(data.eventDate)}`,
             `Location: ${data.location || "Not decided yet"}`,
+            `Budget: ${data.budget || "Not sure yet"}`,
             "",
             "I would like to discuss the next steps."
         ].join("\n");

@@ -16,15 +16,45 @@
     --hero-fade-duration: 1400ms;
 }
 
+/* Transparent header floating over the hero photo. It turns solid
+   once the visitor scrolls (home.js adds .is-scrolled) or opens
+   the mobile menu. */
+body.home-page .home-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: transparent;
+    border-bottom-color: transparent;
+    transition:
+        background-color 350ms ease,
+        border-color 350ms ease,
+        backdrop-filter 350ms ease;
+}
+
+body.home-page .home-header.is-scrolled,
+body.home-page .home-header:has(#mobileMenuToggle[aria-expanded="true"]) {
+    background: rgba(11, 11, 10, 0.92);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+body.home-page .home-header:not(.is-scrolled) .home-logo,
+body.home-page .home-header:not(.is-scrolled) .home-navigation a:not(.active) {
+    color: var(--lux-ivory, #f3eee4);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
 .home-page .home-hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: flex;
     align-items: center;
-    min-height: calc(100vh - var(--home-header-height));
-    min-height: calc(100svh - var(--home-header-height));
-    padding: 80px 9%;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--home-header-height) + 60px) 9% 80px;
     background: #090908;
 }
 
@@ -120,7 +150,7 @@
     }
 
     .home-page .home-hero {
-        padding: 72px 6%;
+        padding: calc(var(--home-header-height) + 48px) 6% 72px;
     }
 }
 
@@ -129,7 +159,7 @@
 @media (max-width: 640px) {
     .home-page .home-hero {
         align-items: flex-end;
-        padding: 96px 22px 56px;
+        padding: calc(var(--home-header-height) + 40px) 22px 56px;
     }
 
     .home-page .home-hero .home-hero-content {

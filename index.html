@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/luxury-theme.css">
     <link rel="stylesheet" href="css/brand-story-refinements.css">
     <link rel="stylesheet" href="css/home-slideshow.css">
+    <link rel="stylesheet" href="css/home-extras.css">
     <!-- Canonical URL -->
     <link rel="canonical"
           href="https://ziria-bali.netlify.app/">
@@ -596,6 +597,48 @@
     </section>
 
     <!-- =====================================
+         SOFTWARE & TOOLS
+    ===================================== -->
+
+    <section class="home-tools section-padding" aria-labelledby="homeToolsTitle">
+
+        <div class="home-center-heading">
+            <p class="eyebrow">CRAFT</p>
+            <h2 id="homeToolsTitle">Software &amp; Tools</h2>
+            <p>The editing and finishing suite behind every photograph and film.</p>
+        </div>
+
+        <ul class="home-tools-grid">
+            <li class="home-tool-card">
+                <span class="home-tool-badge" aria-hidden="true">Ps</span>
+                <h3>Adobe Photoshop</h3>
+                <p>Retouching &amp; compositing</p>
+            </li>
+            <li class="home-tool-card">
+                <span class="home-tool-badge" aria-hidden="true">Lr</span>
+                <h3>Adobe Lightroom</h3>
+                <p>Colour &amp; photo editing</p>
+            </li>
+            <li class="home-tool-card">
+                <span class="home-tool-badge" aria-hidden="true">Pr</span>
+                <h3>Adobe Premiere Pro</h3>
+                <p>Film editing</p>
+            </li>
+            <li class="home-tool-card">
+                <span class="home-tool-badge" aria-hidden="true">DR</span>
+                <h3>DaVinci Resolve</h3>
+                <p>Cinematic colour grading</p>
+            </li>
+            <li class="home-tool-card">
+                <span class="home-tool-badge" aria-hidden="true">Ae</span>
+                <h3>Adobe After Effects</h3>
+                <p>Motion graphics &amp; titles</p>
+            </li>
+        </ul>
+
+    </section>
+
+    <!-- =====================================
          TESTIMONIALS
     ===================================== -->
 
@@ -657,6 +700,42 @@
 ===================================== -->
 
 <footer class="home-footer">
+
+    <!-- Contact block: links are filled from js/config.js by
+         js/public/home-extras.js, so details live in one place. -->
+    <div class="home-footer-contact" id="contact">
+
+        <div class="home-footer-contact-intro">
+            <p class="eyebrow">CONTACT</p>
+            <h2>Let’s make something timeless.</h2>
+            <p>Tell us about your date, your place and your story.
+               We reply within 1 working day.</p>
+        </div>
+
+        <dl class="home-footer-contact-list">
+            <div data-contact-item="whatsapp" hidden>
+                <dt>Phone / WhatsApp</dt>
+                <dd><a data-contact-link="whatsapp" target="_blank" rel="noopener noreferrer"></a></dd>
+            </div>
+            <div data-contact-item="email" hidden>
+                <dt>Email</dt>
+                <dd><a data-contact-link="email"></a></dd>
+            </div>
+            <div data-contact-item="instagram" hidden>
+                <dt>Instagram</dt>
+                <dd><a data-contact-link="instagram" target="_blank" rel="noopener noreferrer"></a></dd>
+            </div>
+            <div data-contact-item="facebook" hidden>
+                <dt>Facebook</dt>
+                <dd><a data-contact-link="facebook" target="_blank" rel="noopener noreferrer"></a></dd>
+            </div>
+            <div data-contact-item="threads" hidden>
+                <dt>Threads</dt>
+                <dd><a data-contact-link="threads" target="_blank" rel="noopener noreferrer"></a></dd>
+            </div>
+        </dl>
+
+    </div>
 
     <div class="home-footer-main">
 
@@ -751,6 +830,7 @@
 
 <script src="js/public/video-thumbnails.js"></script>
 <script src="js/public/home.js"></script>
+<script src="js/public/home-extras.js"></script>
 <script src="js/public/brand-story-refinements.js"></script>
 
 <script src="js/public/experience.js"></script>

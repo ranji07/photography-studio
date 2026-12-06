@@ -30,3 +30,11 @@ const STUDIO_INSTAGRAM_URL =
     const STUDIO_EMAIL = "ranjithjith483@gmail.com";
 
     const STUDIO_PHONE = "919629488849";
+
+// Optional social profiles shown in the home footer contact block.
+// Leave as "" to hide a row.
+const STUDIO_FACEBOOK_URL =
+    "https://www.facebook.com/ziria_bali";
+
+const STUDIO_THREADS_URL =
+    "https://www.threads.net/@ziria_bali";

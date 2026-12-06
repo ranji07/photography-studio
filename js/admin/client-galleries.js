@@ -688,7 +688,9 @@
                 return;
             }
 
-            if (file.size > MAX_FILE_SIZE) {
+            // Oversized photos are compressed below the limit during
+            // upload, so only reject them when compression is unavailable.
+            if (file.size > MAX_FILE_SIZE && !window.ZiriaImageCompress) {
                 uploadStatus.textContent =
                     `${file.name}: exceeds the 6 MB limit.`;
 
@@ -699,10 +701,35 @@
         uploadButton.disabled = true;
 
         let successful = 0;
+        let optimised = 0;
 
         try {
             for (let index = 0; index < files.length; index++) {
-                const file = files[index];
+                let file = files[index];
+
+                // Client deliveries keep high resolution; only files
+                // over the limit are shrunk so they can be uploaded.
+                if (file.size > MAX_FILE_SIZE && window.ZiriaImageCompress) {
+                    uploadStatus.textContent =
+                        `Optimising ${index + 1} of ${files.length}: ${file.name}`;
+
+                    const result = await window.ZiriaImageCompress.compress(file, {
+                        maxEdge: 4000,
+                        quality: 0.9,
+                        onlyIfLargerThan: MAX_FILE_SIZE,
+                        targetBytes: MAX_FILE_SIZE - 64 * 1024
+                    });
+
+                    if (!result.skipped && result.newSize <= MAX_FILE_SIZE) {
+                        file = result.file;
+                        optimised++;
+                    } else {
+                        uploadStatus.textContent =
+                            `${file.name}: still over 6 MB after optimising, skipped.`;
+
+                        continue;
+                    }
+                }
 
                 const objectPath =
                     `${selectedGallery.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
@@ -757,7 +784,8 @@
             }
 
             uploadStatus.textContent =
-                `${successful} of ${files.length} photographs uploaded.`;
+                `${successful} of ${files.length} photographs uploaded.` +
+                (optimised ? ` ${optimised} oversized photo${optimised === 1 ? " was" : "s were"} optimised below 6 MB.` : "");
 
             filesInput.value = "";
 

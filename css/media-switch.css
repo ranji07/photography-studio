@@ -1,0 +1,45 @@
+/* =========================================================
+   PHOTOGRAPHY / VIDEOGRAPHY SWITCH
+   Pill toggle in the Portfolio and Films page heroes.
+   ========================================================= */
+
+.media-switch {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 30px;
+    padding: 4px;
+    border: 1px solid var(--lux-border, rgba(200, 169, 110, 0.22));
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.media-switch a {
+    padding: 11px 22px;
+    border-radius: 999px;
+    color: var(--lux-muted, #999184);
+    font-family: var(--lux-font-body, "Manrope", sans-serif);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 220ms ease, background-color 220ms ease;
+}
+
+.media-switch a:hover,
+.media-switch a:focus-visible {
+    color: var(--lux-ivory, #f3eee4);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.media-switch a.is-active {
+    color: var(--lux-bg, #0b0b0a);
+    background: var(--lux-gold, #c8a96e);
+}
+
+@media (max-width: 420px) {
+    .media-switch a {
+        padding: 10px 16px;
+        letter-spacing: 1.2px;
+    }
+}
