@@ -70,6 +70,7 @@
     <link rel="stylesheet" href="../css/brand-story-refinements.css">
     <link rel="stylesheet" href="../css/story-motion.css">
     <link rel="stylesheet" href="../css/hover-slideshow.css">
+    <link rel="stylesheet" href="../css/portfolio-albums.css">
 </head>
 
 <body class="portfolio-page">
@@ -151,49 +152,17 @@
 
 
     <!-- =====================================
-         CATEGORY FILTERS
+         PHOTO ALBUMS
     ===================================== -->
 
-    <section class="portfolio-category-filter-section">
+    <section
+            id="portfolioAlbums"
+            class="portfolio-albums-section"
+            aria-labelledby="portfolioAlbumsTitle">
 
-        <div class="portfolio-filter-heading">
-
-            <p class="eyebrow">
-                EXPLORE OUR WORK
-            </p>
-
-        </div>
-
-        <div
-                id="portfolioCategoryFilters"
-                class="portfolio-category-filters"
-                aria-label="Filter portfolio by category">
-
-            <span class="portfolio-filter-loading">
-                Loading categories...
-            </span>
-
-        </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PORTFOLIO GALLERY
-    ===================================== -->
-
-    <section class="portfolio-gallery-section">
-
-        <div class="portfolio-gallery-heading">
-
-            <h2>Selected Works</h2>
-
-            <p>
-                Photography that tells a story.
-            </p>
-
-        </div>
-
+        <h2 id="portfolioAlbumsTitle" class="eyebrow">
+            EXPLORE OUR WORK
+        </h2>
 
         <!-- Loading / Error / Empty Message -->
 
@@ -203,12 +172,40 @@
                 role="status"
                 aria-live="polite">
 
-            Loading photographs...
+            Loading albums...
 
         </div>
 
+        <div
+                id="portfolioAlbumGrid"
+                class="portfolio-album-grid">
 
-        <!-- Dynamic gallery -->
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         OPEN ALBUM
+         Hidden until a visitor chooses an album.
+    ===================================== -->
+
+    <section
+            id="portfolioAlbumView"
+            class="portfolio-gallery-section"
+            hidden>
+
+        <a href="portfolio.html" id="portfolioAlbumBack" class="portfolio-album-back">
+            &larr; All albums
+        </a>
+
+        <div class="portfolio-gallery-heading">
+
+            <h2 id="portfolioAlbumTitle" tabindex="-1"></h2>
+
+            <p id="portfolioAlbumCount"></p>
+
+        </div>
 
         <div
                 id="portfolioGrid"
@@ -353,9 +350,7 @@
 
 <script src="../js/public/hover-slideshow.js"></script>
 
-<script src="../js/public/portfolio.js"></script>
-
-<script src="../js/public/portfolio-categories.js"></script>
+<script src="../js/public/portfolio.js?v=2"></script>
 
 <script src="../js/public/experience.js"></script>
 <script src="../js/public/enquiry-attribution.js"></script>
