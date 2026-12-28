@@ -1,0 +1,131 @@
+/* =========================================================
+   PORTFOLIO ALBUMS
+   Photo cards that open an album. Pairs with
+   js/public/portfolio.js and css/hover-slideshow.css.
+   ========================================================= */
+
+.portfolio-page .portfolio-albums-section {
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: 70px clamp(22px, 5vw, 75px) 110px;
+}
+
+.portfolio-page .portfolio-albums-section .eyebrow {
+    margin: 0 0 40px;
+    text-align: center;
+}
+
+.portfolio-page .portfolio-message:empty {
+    display: none;
+}
+
+.portfolio-album-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.portfolio-page .portfolio-album-card {
+    position: relative;
+    display: block;
+    grid-column: span 3;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #171612;
+    color: #f2ede3;
+}
+
+.portfolio-album-card .portfolio-album-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Shade behind the album name, above the changing photos. */
+.portfolio-album-card::after {
+    position: absolute;
+    inset: 40% 0 0;
+    z-index: 3;
+    background: linear-gradient(to top, rgba(9, 9, 8, 0.94) 12%, rgba(9, 9, 8, 0.62) 45%, transparent);
+    content: "";
+    pointer-events: none;
+}
+
+.portfolio-album-caption {
+    position: absolute;
+    right: 20px;
+    bottom: 34px;
+    left: 20px;
+    z-index: 4;
+    display: grid;
+    gap: 6px;
+}
+
+.portfolio-album-name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(24px, 2vw, 30px);
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.portfolio-album-count {
+    color: #e0c58f;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+/* The caption already gives the real photo count. */
+.portfolio-album-card .hover-slide-badge {
+    display: none;
+}
+
+.portfolio-album-card .hover-slide-dots {
+    bottom: 15px;
+}
+
+/* Open album */
+
+.portfolio-page .portfolio-album-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.portfolio-page #portfolioAlbumView {
+    padding-top: 45px;
+    scroll-margin-top: 0;
+}
+
+.portfolio-page #portfolioAlbumTitle:focus {
+    outline: none;
+}
+
+@media (max-width: 1000px) {
+    .portfolio-page .portfolio-album-card {
+        grid-column: span 4;
+    }
+}
+
+@media (max-width: 700px) {
+    .portfolio-album-grid {
+        gap: 10px;
+    }
+
+    .portfolio-page .portfolio-album-card {
+        grid-column: span 6;
+    }
+
+    .portfolio-album-caption {
+        right: 12px;
+        bottom: 26px;
+        left: 12px;
+    }
+
+    .portfolio-album-name {
+        font-size: 21px;
+    }
+}
